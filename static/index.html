@@ -139,6 +139,12 @@
     .toast { position:fixed; right:22px; bottom:22px; max-width:min(390px,calc(100vw - 40px)); padding:13px 16px; border-radius:12px; background:#162238; color:#fff; box-shadow:0 12px 32px rgba(12,24,44,.25); font-size:12px; z-index:10; opacity:0; transform:translateY(10px); pointer-events:none; transition:.25s; }
     .toast.show { opacity:1; transform:translateY(0); }
     .toast.error { background:#963d50; }
+    .operator-dialog { width:min(420px,calc(100vw - 32px)); border:1px solid var(--line); border-radius:14px; padding:22px; color:var(--ink); box-shadow:0 20px 60px rgba(15,30,55,.24); }
+    .operator-dialog::backdrop { background:rgba(19,29,48,.48); }
+    .operator-dialog h2 { margin:0; font:800 17px Manrope; }
+    .operator-dialog p { color:var(--muted); font-size:11px; line-height:1.5; margin:9px 0 16px; }
+    .operator-dialog-error { min-height:16px; color:#b53c50; font-size:10px; margin-top:8px; }
+    .operator-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
     .drawer-backdrop { display:none; position:fixed; inset:0; background:rgba(19,29,48,.28); z-index:20; }
     .drawer-backdrop.open { display:block; }
     .drawer { position:absolute; top:0; right:0; height:100%; width:min(520px,100%); overflow:auto; background:white; box-shadow:-16px 0 40px rgba(15,30,55,.12); padding:22px; }
@@ -277,6 +283,15 @@
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="operator-dialog" id="operator-auth-dialog" aria-labelledby="operator-auth-title">
+  <form id="operator-auth-form">
+    <h2 id="operator-auth-title">Secure operator access</h2>
+    <p>Enter the operator secret to start an isolated system check. It is used for this request only and is not saved.</p>
+    <div class="field"><label for="operator-auth-secret">Operator secret</label><input id="operator-auth-secret" type="password" autocomplete="off" required></div>
+    <div class="operator-dialog-error" id="operator-auth-error" role="alert" aria-live="polite"></div>
+    <div class="operator-dialog-actions"><button class="btn" id="operator-auth-cancel" type="button">Cancel</button><button class="btn btn-primary" id="operator-auth-submit" type="submit">Authenticate &amp; run</button></div>
+  </form>
+</dialog>
 <div class="drawer-backdrop" id="drawer-backdrop"><section class="drawer" role="dialog" aria-modal="true" aria-label="Lead details"><div class="drawer-head"><div class="drawer-title">Lead profile</div><button class="close-btn" id="drawer-close" aria-label="Close">×</button></div><div id="drawer-content"></div></section></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -286,7 +301,7 @@ function toast(message, error=false) { const el=$('toast'); el.textContent=messa
 function fmtTime(value) { if(!value) return '—'; const d=new Date(value); return isNaN(d)?value:new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(d); }
 function initials(name) { return (name||'Lead').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(); }
 function safeText(value) { return value===null||value===undefined||value===''?'—':String(value); }
-async function api(path, options={}) { const res=await fetch(path,{headers:{'Content-Type':'application/json',...(options.headers||{})},...options}); const body=await res.json().catch(()=>({detail:'Unexpected response'})); if(!res.ok) throw new Error(body.detail||`Request failed (${res.status})`); return body; }
+async function api(path, options={}) { const res=await fetch(path,{...options,credentials:options.credentials||'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}}); const body=await res.json().catch(()=>({detail:'Unexpected response'})); if(!res.ok){const error=new Error(body.detail||`Request failed (${res.status})`);error.status=res.status;throw error;} return body; }
 async function loadAll() {
   try {
     const [health,metrics,leadData,activityData,errorData,scenarioData]=await Promise.all([api('/health'),api('/api/metrics'),api('/api/leads?limit=100'),api('/api/activity?limit=14'),api('/api/errors?limit=30'),api('/api/scenarios')]);
@@ -356,25 +371,58 @@ async function runEvaluation(compare=false) {
     toast(compare?'Prompt comparison finished':'Offline evaluation finished');
   } catch(e){toast(e.message,true);} finally {button.disabled=false;button.textContent=compare?'Run prompt A/B':'Run 30+ case evaluation';}
 }
-function csrfToken() { const item=document.cookie.split('; ').find(value=>value.startsWith('leadflow_diagnostics_csrf=')); return item?decodeURIComponent(item.split('=').slice(1).join('=')):''; }
 let diagnosticReport=null;
 function renderDiagnostics(report) {
   diagnosticReport=report; const counts=report.counts||{}; const total=(report.results||[]).length; const overall=counts.FAIL?'Attention needed':counts.WARN?'Operational with warnings':'Healthy';
   const database=(report.results||[]).find(item=>item.check_id==='INF-02');const provider=(report.results||[]).find(item=>item.check_id==='AI-01');$('diagnostic-health').textContent=overall;$('diagnostic-database').textContent=database?database.status:'—';$('diagnostic-ai').textContent=provider?provider.status:'—';$('diagnostic-total').textContent=total;$('diagnostic-pass').textContent=counts.PASS||0;$('diagnostic-warn').textContent=counts.WARN||0;$('diagnostic-fail').textContent=counts.FAIL||0;$('diagnostic-skipped').textContent=counts.SKIPPED||0;$('diagnostic-duration').textContent=`${report.duration_ms} ms · ${report.run_id.slice(0,8)}`;$('diagnostic-last-run').textContent=`Run ${new Date(report.completed_at).toLocaleTimeString()}`;$('diagnostic-download').disabled=false;
   const root=$('diagnostic-results');root.replaceChildren();(report.results||[]).forEach(item=>{const details=document.createElement('details');details.className='diagnostic-result';const summary=document.createElement('summary');const badge=document.createElement('span');badge.className=`diagnostic-status diag-${item.status}`;badge.textContent=item.status;const name=document.createElement('span');name.className='diagnostic-name';name.textContent=item.name;const meta=document.createElement('span');meta.className='diagnostic-meta';meta.textContent=`${item.category} · ${item.duration_ms} ms`;summary.append(badge,name,meta);const explanation=document.createElement('div');explanation.className='diagnostic-explanation';explanation.textContent=item.explanation+(item.error?` (${item.error})`:'');details.append(summary,explanation);root.append(details);});
 }
-async function runDiagnostics() {
-  const button=$('diagnostic-run');button.disabled=true;$('diagnostic-download').disabled=true;$('diagnostic-progress').classList.add('active');button.innerHTML='<span class="loader"></span>Running checks';
-  try { const result=await api('/api/diagnostics/run',{method:'POST',headers:{'X-CSRF-Token':csrfToken()},body:'{}'});renderDiagnostics(result);toast(`Diagnostics completed: ${result.counts.PASS||0} passed, ${result.counts.FAIL||0} failed`); }
-  catch(error) { toast(error.message,true); }
-  finally { button.disabled=false;button.textContent=diagnosticReport?'Run Again':'Run Complete System Check';$('diagnostic-progress').classList.remove('active'); }
+function diagnosticErrorMessage(error,phase) {
+  if(phase==='session') {
+    if(error.status===401) return 'That operator secret was not accepted. Please check it and try again.';
+    if(error.status===429) return 'Too many authentication attempts. Please wait and try again.';
+    if(error.status===503) return 'Operator diagnostics are unavailable. Contact your administrator.';
+    return 'Could not authenticate for diagnostics. Check your connection and try again.';
+  }
+  if(error.status===401) return 'The operator session expired or CSRF verification failed. Please run the check again.';
+  if(error.status===429) return 'The diagnostic run limit was reached. Please try again later.';
+  if(error.status===409) return 'A diagnostic run is already in progress. Please wait and try again.';
+  return 'Diagnostics could not be completed. Please try again.';
+}
+function openDiagnosticAuth() {
+  $('operator-auth-error').textContent='';
+  $('operator-auth-secret').value='';
+  $('operator-auth-dialog').showModal();
+  $('operator-auth-secret').focus();
+}
+async function runDiagnostics(secret) {
+  const button=$('diagnostic-run');let phase='session';let operatorSecret=secret;button.disabled=true;$('diagnostic-download').disabled=true;$('diagnostic-progress').classList.add('active');button.innerHTML='<span class="loader"></span>Running checks';$('operator-auth-submit').disabled=true;$('operator-auth-submit').innerHTML='<span class="loader"></span>Authenticating';
+  try {
+    const session=await api('/api/operator/diagnostic-session',{method:'POST',headers:{'X-Operator-Secret':operatorSecret},body:'{}',credentials:'same-origin'});
+    operatorSecret='';
+    if(typeof session.csrf_token!=='string'||!session.csrf_token) throw new Error('Missing CSRF token');
+    $('operator-auth-dialog').close();
+    phase='diagnostics';
+    const result=await api('/api/diagnostics/run',{method:'POST',headers:{'X-CSRF-Token':session.csrf_token},body:'{}',credentials:'same-origin'});
+    renderDiagnostics(result);toast(`Diagnostics completed: ${result.counts.PASS||0} passed, ${result.counts.FAIL||0} failed`);
+  } catch(error) {
+    const message=diagnosticErrorMessage(error,phase);
+    if(phase==='session') $('operator-auth-error').textContent=message;
+    else toast(message,true);
+  } finally {
+    operatorSecret='';
+    button.disabled=false;button.textContent=diagnosticReport?'Run Again':'Run Complete System Check';$('diagnostic-progress').classList.remove('active');$('operator-auth-submit').disabled=false;$('operator-auth-submit').textContent='Authenticate & run';
+  }
 }
 function downloadDiagnostics() { if(!diagnosticReport) return; const blob=new Blob([JSON.stringify(diagnosticReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`leadflow-diagnostics-${diagnosticReport.run_id}.json`;link.click();URL.revokeObjectURL(url); }
 $('refresh-btn').addEventListener('click',loadAll);$('score-filter').addEventListener('change',async()=>{const data=await api('/api/leads?limit=100');renderLeads(data.items);});
 document.querySelectorAll('[data-scenario]').forEach(btn=>btn.addEventListener('click',()=>runScenario(btn.dataset.scenario)));
 $('custom-form').addEventListener('submit',async(e)=>{e.preventDefault();const source=$('custom-source').value;const data={source,event_id:`custom-${source}-${crypto.randomUUID()}`,payload:{name:$('custom-name').value,email:$('custom-email').value||null,company:$('custom-company').value||null,consent_to_contact:$('custom-consent').checked,message:$('custom-message').value}};try{const result=await api('/api/demo/ingest',{method:'POST',body:JSON.stringify(data)});toast(`Processed: ${result.score.label} · ${result.action.replaceAll('_',' ')}`);$('custom-form').reset();await loadAll();openLead(result.lead_id);}catch(err){toast(err.message,true);}});
 $('eval-btn').addEventListener('click',()=>runEvaluation(false));$('prompt-eval-btn').addEventListener('click',()=>runEvaluation(true));$('drawer-close').addEventListener('click',()=>$('drawer-backdrop').classList.remove('open'));$('drawer-backdrop').addEventListener('click',e=>{if(e.target===$('drawer-backdrop'))$('drawer-backdrop').classList.remove('open');});
-$('diagnostic-run').addEventListener('click',runDiagnostics);$('diagnostic-download').addEventListener('click',downloadDiagnostics);
+$('diagnostic-run').addEventListener('click',openDiagnosticAuth);$('diagnostic-download').addEventListener('click',downloadDiagnostics);
+$('operator-auth-form').addEventListener('submit',event=>{event.preventDefault();const input=$('operator-auth-secret');let secret=input.value;input.value='';if(!secret){input.reportValidity();return;}$('operator-auth-error').textContent='';void runDiagnostics(secret);secret='';});
+$('operator-auth-cancel').addEventListener('click',()=>$('operator-auth-dialog').close());
+$('operator-auth-dialog').addEventListener('close',()=>{$('operator-auth-secret').value='';$('operator-auth-error').textContent='';});
 loadAll();setInterval(loadAll,30000);
 </script>
 </body>
