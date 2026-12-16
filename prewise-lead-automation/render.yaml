@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: leadflow-intelligence
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn lead_automation.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHONPATH
+        value: src
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: LLM_MODE
+        value: auto
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BOOKING_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: OPERATOR_SECRET
+        generateValue: true
+      - key: DATA_HASH_SECRET
+        generateValue: true
+      - key: MAX_AUTOMATED_MESSAGES
+        value: "2"
+      - key: MAX_DELIVERY_ATTEMPTS
+        value: "2"
+      - key: DIAGNOSTICS_RATE_LIMIT
+        value: "3"
+      - key: DIAGNOSTICS_RATE_WINDOW_SECONDS
+        value: "300"
+      - key: DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED
+        value: "false"

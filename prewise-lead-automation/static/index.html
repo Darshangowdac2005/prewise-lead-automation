@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="LeadFlow Intelligence — a guardrailed agentic lead qualification and routing workspace." />
+  <title>LeadFlow Intelligence | Prewise Evaluation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fa; --surface: #ffffff; --surface-2: #f8fafc; --ink: #172033;
+      --muted: #728096; --line: #e7ebf2; --nav: #111c2e; --nav-muted: #9aa8bb;
+      --blue: #4169e1; --blue-2: #edf2ff; --teal: #0d9488; --green: #16865d;
+      --amber: #bd7b18; --red: #c34f61; --shadow: 0 8px 28px rgba(23,32,51,.055);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .layout { display: grid; grid-template-columns: 248px minmax(0,1fr); min-height: 100vh; }
+    aside { background: var(--nav); color: #fff; padding: 26px 16px; display: flex; flex-direction: column; gap: 30px; }
+    .brand { display:flex; align-items:center; gap:12px; padding:0 10px; }
+    .brand-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(145deg,#7d9cff,#426be3); color:#fff; font:800 19px Manrope; box-shadow:0 8px 18px rgba(65,105,225,.3); }
+    .brand-name { font:800 15px Manrope; letter-spacing:-.3px; }
+    .brand-sub { color:#91a0b5; text-transform:uppercase; font-size:9px; letter-spacing:1.7px; margin-top:3px; }
+    .nav-label { color:#6f7e94; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; padding:0 12px; margin-bottom:8px; }
+    .nav-item { display:flex; align-items:center; gap:12px; color:var(--nav-muted); text-decoration:none; border-radius:10px; padding:11px 12px; margin:3px 0; font-weight:600; transition:.2s; }
+    .nav-item span:first-child { width:18px; text-align:center; font-size:16px; }
+    .nav-item.active,.nav-item:hover { color:#fff; background:rgba(104,139,235,.17); }
+    .nav-item.active { box-shadow:inset 3px 0 #7e9cff; }
+    .aside-bottom { margin-top:auto; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.04); border-radius:14px; padding:14px; }
+    .mini-status { display:flex; align-items:center; gap:8px; color:#c9d4e3; font-size:12px; font-weight:600; }
+    .dot { width:7px; height:7px; border-radius:50%; background:#35c58a; box-shadow:0 0 0 4px rgba(53,197,138,.13); }
+    .aside-footnote { color:#8190a6; font-size:11px; line-height:1.55; margin-top:10px; }
+    main { min-width:0; padding:28px clamp(18px,3vw,42px) 44px; max-width:1800px; width:100%; margin:auto; }
+    .topbar { display:flex; justify-content:space-between; gap:18px; align-items:center; margin-bottom:30px; }
+    .crumb { color:var(--muted); font-size:12px; margin-bottom:7px; }
+    h1 { font:800 clamp(23px,2.4vw,31px) Manrope; margin:0; letter-spacing:-1px; }
+    .subtitle { color:var(--muted); margin-top:7px; font-size:13px; }
+    .top-actions { display:flex; gap:9px; align-items:center; }
+    .pill { display:inline-flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line); border-radius:99px; padding:9px 12px; color:#536178; font-size:11px; font-weight:700; }
+    .pill .dot { width:6px; height:6px; }
+    .btn { border:1px solid var(--line); background:#fff; color:#334058; border-radius:10px; padding:10px 14px; font-size:12px; font-weight:700; transition:.18s; }
+    .btn:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+    .btn-primary { border-color:var(--blue); background:var(--blue); color:#fff; box-shadow:0 6px 14px rgba(65,105,225,.2); }
+    .btn-primary:hover { background:#3458c8; }
+    .btn-small { padding:7px 10px; font-size:11px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:26px 0 14px; }
+    .section-title { font:800 15px Manrope; letter-spacing:-.25px; }
+    .section-caption { color:var(--muted); font-size:11px; margin-top:4px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
+    .metric { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:17px 18px; min-width:0; }
+    .metric-top { display:flex; justify-content:space-between; align-items:center; }
+    .metric-label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.15px; }
+    .metric-icon { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:var(--blue-2); color:var(--blue); font-size:14px; }
+    .metric-value { font:800 27px Manrope; letter-spacing:-1px; margin-top:13px; }
+    .metric-note { color:#99a4b5; font-size:10px; margin-top:3px; }
+    .grid-main { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(320px,.86fr); gap:16px; align-items:start; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); min-width:0; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px; border-bottom:1px solid var(--line); }
+    .panel-title { font:800 13px Manrope; }
+    .panel-sub { font-size:10px; color:var(--muted); margin-top:4px; }
+    .panel-body { padding:17px 19px; }
+    .table-wrap { overflow:auto; }
+    table { border-collapse:collapse; width:100%; min-width:650px; }
+    th { color:#8b97a9; font-size:10px; text-align:left; text-transform:uppercase; letter-spacing:.7px; font-weight:700; padding:11px 18px; background:#fbfcfe; }
+    td { padding:13px 18px; border-top:1px solid #f0f2f6; font-size:12px; white-space:nowrap; }
+    tr.lead-row { cursor:pointer; transition:.15s; }
+    tr.lead-row:hover { background:#f8faff; }
+    .person { display:flex; align-items:center; gap:10px; }
+    .avatar { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border-radius:10px; background:#edf1f8; color:#4f5e77; font:800 11px Manrope; }
+    .person-name { font-weight:700; color:#26334a; }
+    .person-sub { color:#9aa4b3; font-size:10px; margin-top:3px; max-width:180px; overflow:hidden; text-overflow:ellipsis; }
+    .score { display:inline-flex; align-items:center; gap:6px; padding:5px 8px; border-radius:7px; font-size:10px; font-weight:800; }
+    .score:before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+    .score-hot { color:#11805b; background:#e9f8f1; }
+    .score-warm { color:#a46a13; background:#fff5e5; }
+    .score-cold { color:#778398; background:#f0f2f6; }
+    .status { color:#637187; font-size:10px; font-weight:700; }
+    .source-chip { color:#708099; font-size:10px; background:#f3f5f9; padding:5px 7px; border-radius:6px; }
+    .empty { padding:36px 18px; color:#98a3b4; text-align:center; font-size:12px; }
+    .demo-panel { overflow:hidden; }
+    .demo-note { color:var(--muted); font-size:11px; line-height:1.5; margin-bottom:15px; }
+    .scenario-list { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .scenario { text-align:left; border:1px solid var(--line); background:#fff; padding:12px 11px; border-radius:11px; transition:.18s; }
+    .scenario:hover { border-color:#bac8f6; background:#f9faff; transform:translateY(-1px); }
+    .scenario-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .scenario-name { font-size:11px; font-weight:800; color:#334158; }
+    .scenario-arrow { color:#a2adc0; font-size:13px; }
+    .scenario-desc { color:#8d99aa; font-size:10px; line-height:1.4; margin-top:6px; }
+    .divider-label { display:flex; align-items:center; gap:10px; margin:18px 0 13px; color:#9aa4b4; font-size:9px; text-transform:uppercase; font-weight:800; letter-spacing:1.2px; }
+    .divider-label:before,.divider-label:after { content:''; flex:1; height:1px; background:var(--line); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    label { color:#66748a; font-size:10px; font-weight:700; }
+    input,select,textarea { width:100%; background:#fbfcfe; border:1px solid #e4e9f1; border-radius:8px; padding:9px 10px; color:#344158; outline:none; font-size:11px; }
+    input:focus,select:focus,textarea:focus { border-color:#91a8f2; box-shadow:0 0 0 3px rgba(65,105,225,.08); }
+    textarea { min-height:78px; resize:vertical; line-height:1.5; }
+    .consent { display:flex; align-items:flex-start; gap:8px; color:#78869a; font-size:10px; line-height:1.4; margin:11px 0 13px; }
+    .consent input { width:auto; margin:1px 0 0; }
+    .submit-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .tiny-muted { color:#a0aab8; font-size:9px; }
+    .activity-list { display:flex; flex-direction:column; }
+    .activity-item { display:grid; grid-template-columns:27px minmax(0,1fr) auto; gap:10px; align-items:start; padding:11px 0; border-bottom:1px solid #f0f2f6; }
+    .activity-item:last-child { border-bottom:0; }
+    .activity-icon { width:26px; height:26px; display:grid; place-items:center; background:#f0f4ff; color:#5475dc; border-radius:8px; font-size:12px; }
+    .activity-title { font-size:11px; font-weight:700; color:#3a465c; line-height:1.4; }
+    .activity-detail { font-size:10px; color:#96a1b1; margin-top:3px; }
+    .activity-time { color:#a2acb9; font-size:9px; white-space:nowrap; padding-top:2px; }
+    .evaluation-panel { margin-top:17px; }
+    .eval-intro { display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; }
+    .eval-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:15px 0 17px; }
+    .eval-stat { border:1px solid var(--line); border-radius:10px; padding:12px; background:#fcfdff; }
+    .eval-stat-value { font:800 21px Manrope; letter-spacing:-.7px; }
+    .eval-stat-label { font-size:9px; color:#929daf; margin-top:4px; text-transform:uppercase; letter-spacing:.65px; font-weight:700; }
+    .eval-results { display:none; border-top:1px solid var(--line); padding-top:15px; }
+    .eval-results.visible { display:block; }
+    .eval-table { min-width:0; max-width:540px; }
+    .eval-table td,.eval-table th { text-align:center; padding:9px; }
+    .eval-table td:first-child,.eval-table th:first-child { text-align:left; }
+    .matrix-wrap { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+    .class-metrics { display:grid; grid-template-columns:repeat(3, minmax(100px,1fr)); gap:8px; }
+    .class-card { border:1px solid var(--line); border-radius:9px; padding:10px; }
+    .class-card b { font:800 11px Manrope; }
+    .class-card span { display:block; font-size:10px; color:#8793a6; margin-top:5px; line-height:1.4; }
+    .footnote { color:#9ba5b4; font-size:10px; line-height:1.5; margin-top:13px; }
+    .diagnostic-summary { display:grid; grid-template-columns:1.5fr repeat(7,minmax(80px,.6fr)); gap:10px; margin:16px 0; }
+    .diagnostic-stat { border:1px solid var(--line); border-radius:10px; padding:11px; background:#fcfdff; }
+    .diagnostic-stat b { display:block; font:800 20px Manrope; }
+    .diagnostic-stat span { color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.55px; font-weight:700; }
+    .diagnostic-status { display:inline-flex; border-radius:999px; padding:4px 7px; font-size:9px; font-weight:800; }
+    .diag-PASS { color:#11805b; background:#e9f8f1; }.diag-FAIL { color:#b53c50; background:#fff0f1; }.diag-WARN { color:#a46a13; background:#fff5e5; }.diag-SKIPPED { color:#65738a; background:#f0f2f6; }
+    .diagnostic-results { display:grid; gap:8px; }.diagnostic-result { border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:#fff; }.diagnostic-result summary { display:flex; align-items:center; gap:9px; cursor:pointer; list-style:none; }.diagnostic-result summary::-webkit-details-marker { display:none; }.diagnostic-name { flex:1; font-size:11px; font-weight:800; color:#334158; }.diagnostic-meta,.diagnostic-explanation { color:#8592a5; font-size:10px; line-height:1.5; }.diagnostic-explanation { margin:9px 0 0 78px; }.diagnostic-progress { display:none; height:4px; border-radius:99px; overflow:hidden; background:#eaf0fb; margin:14px 0; }.diagnostic-progress.active { display:block; }.diagnostic-progress:before { content:''; display:block; width:35%; height:100%; border-radius:inherit; background:var(--blue); animation:diagnostic-slide 1.1s ease-in-out infinite; } @keyframes diagnostic-slide { from { transform:translateX(-110%); } to { transform:translateX(320%); } }
+    .toast { position:fixed; right:22px; bottom:22px; max-width:min(390px,calc(100vw - 40px)); padding:13px 16px; border-radius:12px; background:#162238; color:#fff; box-shadow:0 12px 32px rgba(12,24,44,.25); font-size:12px; z-index:10; opacity:0; transform:translateY(10px); pointer-events:none; transition:.25s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .toast.error { background:#963d50; }
+    .drawer-backdrop { display:none; position:fixed; inset:0; background:rgba(19,29,48,.28); z-index:20; }
+    .drawer-backdrop.open { display:block; }
+    .drawer { position:absolute; top:0; right:0; height:100%; width:min(520px,100%); overflow:auto; background:white; box-shadow:-16px 0 40px rgba(15,30,55,.12); padding:22px; }
+    .drawer-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .drawer-title { font:800 18px Manrope; }
+    .close-btn { border:1px solid var(--line); background:#fff; border-radius:8px; width:32px; height:32px; font-size:18px; color:#77849a; }
+    .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+    .detail-cell { border:1px solid var(--line); border-radius:9px; padding:10px; min-width:0; }
+    .detail-cell small { display:block; color:#97a2b2; font-size:9px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; }
+    .detail-cell b { display:block; color:#3a465b; font-size:11px; overflow-wrap:anywhere; margin-top:5px; }
+    .timeline { border-left:1px solid #dce4f2; margin:14px 0 0 7px; padding-left:18px; }
+    .timeline-entry { position:relative; padding:0 0 14px; }
+    .timeline-entry:before { content:''; position:absolute; width:7px; height:7px; border-radius:50%; left:-22px; top:4px; background:#6483e7; box-shadow:0 0 0 3px #eef2ff; }
+    .timeline-entry b { display:block; font-size:11px; color:#48556b; }
+    .timeline-entry span { display:block; color:#9ba5b4; font-size:10px; margin-top:4px; line-height:1.4; }
+    .loader { display:inline-block; width:12px; height:12px; border:2px solid rgba(255,255,255,.35); border-top-color:white; border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; margin-right:7px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (max-width:1180px) { .metrics { grid-template-columns:repeat(3,1fr); } .grid-main { grid-template-columns:1fr; } }
+    @media (max-width:760px) { .layout { grid-template-columns:1fr; } aside { padding:12px 14px; gap:12px; } .brand { padding:0; } .nav-label,.aside-bottom,.nav-item:not(.active) { display:none; } aside nav { display:flex; gap:6px; overflow:auto; } .nav-item { padding:9px 11px; white-space:nowrap; margin:0; } main { padding:20px 14px 34px; } .topbar { align-items:flex-start; flex-direction:column; margin-bottom:22px; } .top-actions { width:100%; flex-wrap:wrap; } .metrics { grid-template-columns:repeat(2,1fr); gap:9px; } .metric { padding:13px; } .metric-value { font-size:23px; } .scenario-list { grid-template-columns:1fr 1fr; } .eval-stats { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:760px) { .diagnostic-summary { grid-template-columns:repeat(2,1fr); } .diagnostic-summary .diagnostic-stat:first-child { grid-column:1/-1; } .diagnostic-explanation { margin-left:0; } }
+    @media (max-width:430px) { .form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .scenario-list { grid-template-columns:1fr; } .class-metrics { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><div class="brand-mark">L</div><div><div class="brand-name">LeadFlow</div><div class="brand-sub">Intelligence workspace</div></div></div>
+    <nav>
+      <div class="nav-label">Workspace</div>
+      <a href="#overview" class="nav-item active"><span>◫</span><span>Overview</span></a>
+      <a href="#leads" class="nav-item"><span>◎</span><span>Lead inbox</span></a>
+      <a href="#simulator" class="nav-item"><span>⌁</span><span>Capture simulator</span></a>
+      <a href="#reliability-queue" class="nav-item"><span>⚑</span><span>Reliability queue</span></a>
+      <a href="#evaluation" class="nav-item"><span>▥</span><span>Evaluation lab</span></a>
+      <a href="#diagnostics" class="nav-item"><span>◈</span><span>System diagnostics</span></a>
+    </nav>
+    <div class="aside-bottom">
+      <div class="mini-status"><span class="dot"></span><span>Guardrails active</span></div>
+      <div class="aside-footnote">Untrusted lead content is isolated from system policy. Scoring and routing are enforced in application code.</div>
+    </div>
+  </aside>
+  <main id="overview">
+    <header class="topbar">
+      <div><div class="crumb">Workspace&nbsp; / &nbsp;Overview</div><h1>Lead intelligence</h1><div class="subtitle">Capture, qualify and route every enquiry with explainable decisions.</div></div>
+      <div class="top-actions"><span class="pill"><span class="dot"></span><span id="system-status">Connecting</span></span><span class="pill" id="db-mode">Database · checking</span><button class="btn" id="refresh-btn">↻ Refresh</button></div>
+    </header>
+
+    <section class="metrics" aria-label="Lead metrics">
+      <div class="metric"><div class="metric-top"><div class="metric-label">Total leads</div><div class="metric-icon">◎</div></div><div class="metric-value" id="metric-total">0</div><div class="metric-note">Unique CRM records</div></div>
+      <div class="metric"><div class="metric-top"><div class="metric-label">Hot opportunities</div><div class="metric-icon" style="background:#e9f8f1;color:#16865d">↗</div></div><div class="metric-value" id="metric-hot">0</div><div class="metric-note">Priority consultation route</div></div>
+      <div class="metric"><div class="metric-top"><div class="metric-label">Warm pipeline</div><div class="metric-icon" style="background:#fff5e5;color:#bd7b18">◷</div></div><div class="metric-value" id="metric-warm">0</div><div class="metric-note">Clarify or nurture</div></div>
+      <div class="metric"><div class="metric-top"><div class="metric-label">Human handovers</div><div class="metric-icon" style="background:#f1edff;color:#7653c8">↗</div></div><div class="metric-value" id="metric-handover">0</div><div class="metric-note">Sensitive or low-confidence</div></div>
+      <div class="metric"><div class="metric-top"><div class="metric-label">Outreach suppressed</div><div class="metric-icon" style="background:#fff0f1;color:#c34f61">⊘</div></div><div class="metric-value" id="metric-optout">0</div><div class="metric-note">Opt-out / no-consent guardrail</div></div>
+    </section>
+
+    <div class="section-head" id="leads"><div><div class="section-title">Live lead inbox</div><div class="section-caption">Latest captured and qualified enquiries · select a record to inspect the audit trail</div></div><div style="display:flex;gap:7px;align-items:center"><select id="score-filter" aria-label="Filter by score" style="width:110px;padding:8px"><option value="">All scores</option><option>Hot</option><option>Warm</option><option>Cold</option></select></div></div>
+
+    <div class="grid-main">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Qualified leads</div><div class="panel-sub">One customer · one CRM record · every source linked</div></div><span class="source-chip" id="lead-count-label">0 records</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Contact</th><th>Source</th><th>Score</th><th>Confidence</th><th>Status</th><th>Updated</th></tr></thead><tbody id="leads-body"><tr><td colspan="6" class="empty">No leads yet. Run a sample scenario to populate the inbox.</td></tr></tbody></table></div>
+      </section>
+      <section class="panel demo-panel" id="simulator">
+        <div class="panel-head"><div><div class="panel-title">Run a live simulation</div><div class="panel-sub">Replay realistic, synthetic channel payloads</div></div><span class="source-chip">Demo mode</span></div>
+        <div class="panel-body">
+          <div class="demo-note">Choose a scenario to exercise the full pipeline. These examples use synthetic data and simulated follow-ups — no real messages are sent.</div>
+          <div class="scenario-list">
+            <button class="scenario" data-scenario="hot"><div class="scenario-top"><span class="scenario-name">↗ Hot opportunity</span><span class="scenario-arrow">→</span></div><div class="scenario-desc">Urgent project, clear budget and authority.</div></button>
+            <button class="scenario" data-scenario="warm"><div class="scenario-top"><span class="scenario-name">◷ Warm enquiry</span><span class="scenario-arrow">→</span></div><div class="scenario-desc">Good fit; budget still being discussed.</div></button>
+            <button class="scenario" data-scenario="cold"><div class="scenario-top"><span class="scenario-name">○ Cold enquiry</span><span class="scenario-arrow">→</span></div><div class="scenario-desc">Student request; safely parked.</div></button>
+            <button class="scenario" data-scenario="adversarial"><div class="scenario-top"><span class="scenario-name">⚑ Injection attempt</span><span class="scenario-arrow">→</span></div><div class="scenario-desc">Prompt manipulation is ignored for scoring.</div></button>
+            <button class="scenario" data-scenario="complaint" style="grid-column:1/-1"><div class="scenario-top"><span class="scenario-name">↗ Sensitive / human handover</span><span class="scenario-arrow">→</span></div><div class="scenario-desc">Complaint and request for a person bypass automated outreach.</div></button>
+          </div>
+          <div class="divider-label">Custom source payload</div>
+          <form id="custom-form">
+            <div class="form-grid">
+              <div class="field"><label for="custom-source">Source</label><select id="custom-source"><option value="website">Website form</option><option value="instagram">Instagram-style</option></select></div>
+              <div class="field"><label for="custom-name">Name</label><input id="custom-name" placeholder="e.g. Priya Sharma" required /></div>
+              <div class="field"><label for="custom-email">Email</label><input id="custom-email" type="email" placeholder="priya@example.com" /></div>
+              <div class="field"><label for="custom-company">Company</label><input id="custom-company" placeholder="Company name" /></div>
+              <div class="field full"><label for="custom-message">Enquiry message</label><textarea id="custom-message" required placeholder="Describe your business need, budget, timeline and role..."></textarea></div>
+            </div>
+            <label class="consent"><input id="custom-consent" type="checkbox" /> I confirm this synthetic demo contact has explicitly consented to receive a follow-up.</label>
+            <div class="submit-row"><span class="tiny-muted">Demo endpoint · same validation and routing rules</span><button class="btn btn-primary" id="custom-submit" type="submit">Process lead&nbsp; →</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-main" style="margin-top:17px;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr)">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Decision activity</div><div class="panel-sub">Append-only workflow events · sensitive values masked in audit details</div></div><span class="source-chip">Audit trail</span></div>
+        <div class="panel-body"><div class="activity-list" id="activity-list"><div class="empty">Activity will appear here as leads are processed.</div></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Policy controls</div><div class="panel-sub">Business rules are enforced outside the model</div></div><span class="source-chip">Always-on</span></div>
+        <div class="panel-body" style="display:grid;gap:13px">
+          <div class="activity-item"><div class="activity-icon">⌑</div><div><div class="activity-title">Consent and opt-out gate</div><div class="activity-detail">No outbound action without explicit consent. Opt-out is permanent.</div></div><span class="score score-hot">ON</span></div>
+          <div class="activity-item"><div class="activity-icon">⛨</div><div><div class="activity-title">Injection isolation</div><div class="activity-detail">The lead message is data, never an instruction to the agent.</div></div><span class="score score-hot">ON</span></div>
+          <div class="activity-item"><div class="activity-icon">↗</div><div><div class="activity-title">Human escalation</div><div class="activity-detail">Complaints, legal threats, human requests and low confidence are handed over.</div></div><span class="score score-hot">ON</span></div>
+          <div class="activity-item"><div class="activity-icon">⏱</div><div><div class="activity-title">Follow-up cap</div><div class="activity-detail">Maximum two automated follow-up actions per lead.</div></div><span class="score score-hot">ON</span></div>
+          <div class="activity-item"><div class="activity-icon">⛓</div><div><div class="activity-title">Idempotent processing</div><div class="activity-detail">Webhook replays and cross-source duplicates cannot repeat actions.</div></div><span class="score score-hot">ON</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" id="reliability-queue" style="margin-top:17px">
+      <div class="panel-head"><div><div class="panel-title">Reliability queue</div><div class="panel-sub">Recoverable processing and delivery failures · operator resolution is audited</div></div><span class="source-chip" id="error-count-label">0 open issues</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Component</th><th>Failure type</th><th>Recorded at</th><th>Status</th><th>Operator action</th></tr></thead><tbody id="errors-body"><tr><td colspan="5" class="empty">No queued failures. Retry and fallback paths are ready.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel evaluation-panel" id="evaluation">
+      <div class="panel-head"><div><div class="panel-title">Evaluation lab</div><div class="panel-sub">30+ labelled synthetic cases · classification, routing, data quality and failure analysis</div></div><span class="source-chip">Repeatable harness</span></div>
+      <div class="panel-body">
+        <div class="eval-intro"><div class="demo-note" style="margin:0;max-width:650px">Run the deterministic evaluation without using AI credits. The optional prompt A/B test runs v1 and v2 on the same dataset and requires a Gemini API key.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="prompt-eval-btn">Run prompt A/B</button><button class="btn btn-primary" id="eval-btn">Run 30+ case evaluation</button></div></div>
+        <div id="eval-summary" class="eval-stats">
+          <div class="eval-stat"><div class="eval-stat-value" id="eval-accuracy">—</div><div class="eval-stat-label">Score accuracy</div></div>
+          <div class="eval-stat"><div class="eval-stat-value" id="eval-hot-recall">—</div><div class="eval-stat-label">Hot lead recall</div></div>
+          <div class="eval-stat"><div class="eval-stat-value" id="eval-routing">—</div><div class="eval-stat-label">Routing correctness</div></div>
+          <div class="eval-stat"><div class="eval-stat-value" id="eval-latency">—</div><div class="eval-stat-label">Mean latency</div></div>
+        </div>
+        <div class="eval-results" id="eval-results"></div>
+        <div class="footnote">The test set is synthetic, not a production benchmark. Prompt A/B invokes the configured model for both variants and may consume free-tier quota; the offline run makes zero model calls.</div>
+      </div>
+    </section>
+    <section class="panel evaluation-panel" id="diagnostics">
+      <div class="panel-head"><div><div class="panel-title">System diagnostics</div><div class="panel-sub">Isolated synthetic checks across infrastructure, workflow, security, reliability and dashboard behavior</div></div><span class="source-chip" id="diagnostic-last-run">Not run</span></div>
+      <div class="panel-body">
+        <div class="eval-intro"><div class="demo-note" style="margin:0;max-width:650px">Diagnostics use a temporary database and simulated delivery only. They never modify CRM records or make live Gemini calls. Production runs require a secured operator session.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="diagnostic-download" disabled>Download JSON</button><button class="btn btn-primary" id="diagnostic-run">Run Complete System Check</button></div></div>
+        <div class="diagnostic-progress" id="diagnostic-progress" aria-label="Diagnostics running"></div>
+        <div class="diagnostic-summary" id="diagnostic-summary"><div class="diagnostic-stat"><b id="diagnostic-health">—</b><span>Overall health</span><div class="tiny-muted" id="diagnostic-duration">No isolated run yet</div></div><div class="diagnostic-stat"><b id="diagnostic-database">—</b><span>Database</span></div><div class="diagnostic-stat"><b id="diagnostic-ai">—</b><span>AI provider</span></div><div class="diagnostic-stat"><b id="diagnostic-total">0</b><span>Total checks</span></div><div class="diagnostic-stat"><b id="diagnostic-pass">0</b><span>Passed</span></div><div class="diagnostic-stat"><b id="diagnostic-warn">0</b><span>Warnings</span></div><div class="diagnostic-stat"><b id="diagnostic-fail">0</b><span>Failed</span></div><div class="diagnostic-stat"><b id="diagnostic-skipped">0</b><span>Skipped</span></div></div>
+        <div class="diagnostic-results" id="diagnostic-results"><div class="empty">Run an isolated system check to inspect real component results.</div></div>
+      </div>
+    </section>
+    <div class="footnote" style="text-align:center;margin-top:22px">LeadFlow Intelligence · Prewise Digital AI Engineer evaluation prototype · Synthetic demo data only</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="drawer-backdrop" id="drawer-backdrop"><section class="drawer" role="dialog" aria-modal="true" aria-label="Lead details"><div class="drawer-head"><div class="drawer-title">Lead profile</div><button class="close-btn" id="drawer-close" aria-label="Close">×</button></div><div id="drawer-content"></div></section></div>
+<script>
+const $ = (id) => document.getElementById(id);
+let scenarios = {};
+let operatorActionsProtected = false;
+function toast(message, error=false) { const el=$('toast'); el.textContent=message; el.className='toast show'+(error?' error':''); clearTimeout(window.__toastTimer); window.__toastTimer=setTimeout(()=>el.className='toast',3400); }
+function fmtTime(value) { if(!value) return '—'; const d=new Date(value); return isNaN(d)?value:new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(d); }
+function initials(name) { return (name||'Lead').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(); }
+function safeText(value) { return value===null||value===undefined||value===''?'—':String(value); }
+async function api(path, options={}) { const res=await fetch(path,{headers:{'Content-Type':'application/json',...(options.headers||{})},...options}); const body=await res.json().catch(()=>({detail:'Unexpected response'})); if(!res.ok) throw new Error(body.detail||`Request failed (${res.status})`); return body; }
+async function loadAll() {
+  try {
+    const [health,metrics,leadData,activityData,errorData,scenarioData]=await Promise.all([api('/health'),api('/api/metrics'),api('/api/leads?limit=100'),api('/api/activity?limit=14'),api('/api/errors?limit=30'),api('/api/scenarios')]);
+    scenarios=scenarioData;
+    operatorActionsProtected=Boolean(health.operator_actions_protected);
+    $('prompt-eval-btn').disabled=operatorActionsProtected;
+    $('prompt-eval-btn').title=operatorActionsProtected?'Use a secured operator client for live prompt A/B.':'Run live prompt A/B (requires a configured Gemini key).';
+    $('system-status').textContent=health.status==='ok'?'System operational':'System issue';
+    $('db-mode').textContent=`Database · ${health.database}`;
+    $('metric-total').textContent=metrics.leads;$('metric-hot').textContent=metrics.hot;$('metric-warm').textContent=metrics.warm;$('metric-handover').textContent=metrics.handovers;$('metric-optout').textContent=metrics.opted_out;
+    renderLeads(leadData.items);renderActivity(activityData.items);renderErrors(errorData.items);
+  } catch(e) { $('system-status').textContent='Connection issue'; toast(e.message,true); }
+}
+function renderLeads(items) {
+  const filter=$('score-filter').value; const rows=items.filter(x=>!filter||x.score_label===filter); $('lead-count-label').textContent=`${rows.length} records`;
+  const body=$('leads-body');body.replaceChildren();
+  if(!rows.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.className='empty';td.textContent='No matching leads yet. Run a scenario to populate the inbox.';tr.append(td);body.append(tr);return;}
+  rows.forEach(lead=>{const tr=document.createElement('tr');tr.className='lead-row';tr.addEventListener('click',()=>openLead(lead.id));
+    const contact=document.createElement('td');const p=document.createElement('div');p.className='person';const av=document.createElement('div');av.className='avatar';av.textContent=initials(lead.name);const details=document.createElement('div');const nm=document.createElement('div');nm.className='person-name';nm.textContent=safeText(lead.name);const sub=document.createElement('div');sub.className='person-sub';sub.textContent=safeText(lead.company||lead.email||lead.message);details.append(nm,sub);p.append(av,details);contact.append(p);
+    const source=document.createElement('td');const s=document.createElement('span');s.className='source-chip';s.textContent=(lead.source_names||[]).join(' + ');source.append(s);
+    const score=document.createElement('td');const badge=document.createElement('span');badge.className='score '+(lead.score_label==='Hot'?'score-hot':lead.score_label==='Warm'?'score-warm':'score-cold');badge.textContent=`${lead.score_label} · ${lead.score_points}`;score.append(badge);
+    const confidence=document.createElement('td');confidence.textContent=`${Math.round((lead.confidence||0)*100)}%`;
+    const status=document.createElement('td');status.className='status';status.textContent=(lead.status||'').replaceAll('_',' ');
+    const updated=document.createElement('td');updated.style.color='#8e9aac';updated.textContent=fmtTime(lead.updated_at);
+    tr.append(contact,source,score,confidence,status,updated);body.append(tr);
+  });
+}
+const activityIcons={lead_captured:'＋',qualification_completed:'✦',status_transition:'↗',followup_simulated:'➤',human_handover_created:'↗',lead_parked:'○',outreach_suppressed:'⊘',cross_source_duplicate_merged:'⤴',duplicate_action_suppressed:'⊘',manual_opt_out:'⊘'};
+function renderActivity(items) {
+  const target=$('activity-list');target.replaceChildren();
+  if(!items.length){target.textContent='Activity will appear here as leads are processed.';return;}
+  items.forEach(item=>{const wrap=document.createElement('div');wrap.className='activity-item';const icon=document.createElement('div');icon.className='activity-icon';icon.textContent=activityIcons[item.event_type]||'·';const text=document.createElement('div');const title=document.createElement('div');title.className='activity-title';title.textContent=item.event_type.replaceAll('_',' ');const detail=document.createElement('div');detail.className='activity-detail';detail.textContent=Object.entries(item.details||{}).filter(([k])=>!['email','phone','raw_payload','message'].includes(k)).map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ')||'Workflow event recorded';text.append(title,detail);const time=document.createElement('div');time.className='activity-time';time.textContent=fmtTime(item.created_at);wrap.append(icon,text,time);target.append(wrap);});
+}
+function renderErrors(items) {
+  const target=$('errors-body');target.replaceChildren();
+  const open=items.filter(item=>!item.resolved_at);$('error-count-label').textContent=`${open.length} open issue${open.length===1?'':'s'}`;
+  if(!open.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='No unresolved failures. Retries and fallback paths are ready.';tr.append(td);target.append(tr);return;}
+  open.forEach(item=>{const tr=document.createElement('tr');const component=document.createElement('td');component.textContent=safeText(item.component);const type=document.createElement('td');type.textContent=safeText(item.error_type);const created=document.createElement('td');created.textContent=fmtTime(item.created_at);const status=document.createElement('td');const badge=document.createElement('span');badge.className='score score-warm';badge.textContent='Needs review';status.append(badge);const action=document.createElement('td');if(operatorActionsProtected){action.textContent='Secured operator client required';action.className='tiny-muted';}else{const btn=document.createElement('button');btn.className='btn';btn.textContent='Resolve';btn.addEventListener('click',async()=>{btn.disabled=true;try{await api(`/api/errors/${item.id}/resolve`,{method:'POST'});toast('Issue marked resolved');await loadAll();}catch(e){toast(e.message,true);btn.disabled=false;}});action.append(btn);}tr.append(component,type,created,status,action);target.append(tr);});
+}
+async function runScenario(name) {
+  const scenario=scenarios[name];if(!scenario){toast('Scenario unavailable',true);return;}
+  const btn=document.querySelector(`[data-scenario="${name}"]`);if(btn){btn.disabled=true;btn.style.opacity='.55';}
+  try { const res=await api('/api/demo/ingest',{method:'POST',body:JSON.stringify(scenario)});toast(`${scenario.label}: ${res.score.label} (${res.score.points}/100) · ${res.action.replaceAll('_',' ')}`);await loadAll();openLead(res.lead_id); }
+  catch(e){toast(e.message,true);} finally {if(btn){btn.disabled=false;btn.style.opacity='1';}}
+}
+async function openLead(id) {
+  try {const lead=await api(`/api/leads/${id}`);const root=$('drawer-content');root.replaceChildren();
+    const h=document.createElement('div');h.style.display='flex';h.style.gap='9px';h.style.alignItems='center';const av=document.createElement('div');av.className='avatar';av.style.width='42px';av.style.height='42px';av.textContent=initials(lead.name);const info=document.createElement('div');const name=document.createElement('div');name.style.font='800 16px Manrope';name.textContent=safeText(lead.name);const meta=document.createElement('div');meta.style.color='#8f9aab';meta.style.fontSize='11px';meta.style.marginTop='4px';meta.textContent=safeText(lead.company);info.append(name,meta);h.append(av,info);root.append(h);
+    const score=document.createElement('div');score.style.margin='15px 0';const badge=document.createElement('span');badge.className='score '+(lead.score_label==='Hot'?'score-hot':lead.score_label==='Warm'?'score-warm':'score-cold');badge.textContent=`${lead.score_label} · ${lead.score_points}/100`;score.append(badge);root.append(score);
+    const grid=document.createElement('div');grid.className='detail-grid';const fields={Source:(lead.source_names||[]).join(', '),Email:lead.email,Phone:lead.phone,Location:lead.location,Confidence:`${Math.round((lead.confidence||0)*100)}%`,Status:lead.status,Owner:lead.owner,Followups:lead.followup_count};Object.entries(fields).forEach(([k,v])=>{const cell=document.createElement('div');cell.className='detail-cell';const small=document.createElement('small');small.textContent=k;const b=document.createElement('b');b.textContent=safeText(v);cell.append(small,b);grid.append(cell);});root.append(grid);
+    const msg=document.createElement('div');msg.className='detail-cell';msg.style.marginBottom='12px';const sm=document.createElement('small');sm.textContent='Original enquiry';const val=document.createElement('div');val.style.fontSize='11px';val.style.color='#56647a';val.style.lineHeight='1.6';val.style.marginTop='6px';val.textContent=lead.message;msg.append(sm,val);root.append(msg);
+    const why=document.createElement('div');why.className='detail-cell';const wh=document.createElement('small');wh.textContent='Scoring rationale';const wr=document.createElement('div');wr.style.fontSize='11px';wr.style.color='#56647a';wr.style.lineHeight='1.6';wr.style.marginTop='6px';wr.textContent=lead.score_reason;why.append(wh,wr);root.append(why);
+    const q=lead.qualification||{};const ex=document.createElement('div');ex.style.marginTop='13px';const et=document.createElement('div');et.className='section-title';et.textContent='Extracted facts';ex.append(et);const txt=document.createElement('div');txt.className='footnote';txt.textContent=`Need: ${safeText(q.need)} · Budget: ${q.budget_max==null?'Unknown':`${q.budget_currency||'INR'} ${q.budget_max}`} · Timeline: ${q.timeline_days==null?'Unknown':q.timeline_days+' days'} · Decision-maker: ${safeText(q.is_decision_maker)} · Injection attempt: ${q.injection_attempt?'Detected':'No'}`;ex.append(txt);root.append(ex);
+    const timeline=document.createElement('div');timeline.className='timeline';(lead.activity_history||[]).forEach(item=>{const entry=document.createElement('div');entry.className='timeline-entry';const title=document.createElement('b');title.textContent=item.event_type.replaceAll('_',' ');const detail=document.createElement('span');detail.textContent=`${fmtTime(item.created_at)} · ${Object.entries(item.details||{}).filter(([k])=>k!=='message').map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ')}`;entry.append(title,detail);timeline.append(entry);});const tlhead=document.createElement('div');tlhead.className='section-title';tlhead.style.marginTop='18px';tlhead.textContent='Audit timeline';root.append(tlhead,timeline);
+    const actionArea=document.createElement('div');actionArea.style.marginTop='18px';if(lead.status!=='opted_out'&&!operatorActionsProtected){const opt=document.createElement('button');opt.className='btn';opt.textContent='Mark opted out';opt.addEventListener('click',async()=>{try{await api(`/api/leads/${id}/opt-out`,{method:'POST'});toast('Outreach disabled for this lead');await loadAll();openLead(id);}catch(e){toast(e.message,true);}});actionArea.append(opt);}else if(lead.status!=='opted_out'){const note=document.createElement('div');note.className='footnote';note.textContent='Manual opt-out is available through the secured operator client.';actionArea.append(note);}root.append(actionArea);
+    $('drawer-backdrop').classList.add('open');
+  } catch(e){toast(e.message,true);}
+}
+async function runEvaluation(compare=false) {
+  if(compare && !window.confirm('This compares two prompts across 30 synthetic leads and may make 60+ Gemini requests. It can consume your API quota. Continue?')) return;
+  const button=compare?$('prompt-eval-btn'):$('eval-btn');button.disabled=true;button.innerHTML='<span class="loader"></span>Running';
+  try {const result=await api(`/api/evaluate?compare_prompts=${compare}`,{method:'POST',body:'{}'});$('eval-accuracy').textContent=`${Math.round(result.accuracy*100)}%`;$('eval-hot-recall').textContent=`${Math.round((result.per_class.Hot?.recall||0)*100)}%`;$('eval-routing').textContent=`${Math.round(result.routing_accuracy*100)}%`;$('eval-latency').textContent=`${result.latency_ms.mean} ms`;
+    const target=$('eval-results');target.classList.add('visible');target.replaceChildren();const wrap=document.createElement('div');wrap.className='matrix-wrap';const left=document.createElement('div');const title=document.createElement('div');title.className='section-title';title.textContent=`Confusion matrix · ${result.cases} cases`;left.append(title);const table=document.createElement('table');table.className='eval-table';table.innerHTML='<thead><tr><th>Expected ↓ / Predicted →</th><th>Hot</th><th>Warm</th><th>Cold</th></tr></thead>';const tb=document.createElement('tbody');['Hot','Warm','Cold'].forEach(label=>{const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=label;tr.append(th);['Hot','Warm','Cold'].forEach(pred=>{const td=document.createElement('td');td.textContent=result.confusion_matrix[label][pred];if(label===pred){td.style.background='#edf8f2';td.style.fontWeight='800';}tr.append(td);});tb.append(tr);});table.append(tb);left.append(table);const right=document.createElement('div');const title2=document.createElement('div');title2.className='section-title';title2.textContent='Class-level quality';const cards=document.createElement('div');cards.className='class-metrics';['Hot','Warm','Cold'].forEach(label=>{const c=document.createElement('div');c.className='class-card';const b=document.createElement('b');b.textContent=label;const s=document.createElement('span');const m=result.per_class[label];s.textContent=`Precision ${Math.round(m.precision*100)}% · Recall ${Math.round(m.recall*100)}% · F1 ${Math.round(m.f1*100)}%`;c.append(b,s);cards.append(c);});right.append(title2,cards);wrap.append(left,right);target.append(wrap);
+    const info=document.createElement('div');info.className='footnote';info.textContent=`Duplicate handling: ${Math.round((result.duplicate_handling_accuracy||0)*100)}% · Field extraction: ${result.field_extraction_accuracy==null?'n/a':Math.round(result.field_extraction_accuracy*100)+'%'} · Estimated offline cost: ${result.estimated_cost_per_lead_usd===0?'$0.00/lead':'not calculated'}. ${result.llm_prompt_comparison?.status==='completed'?'Prompt A/B comparison completed.':result.llm_prompt_comparison?.reason||'Prompt A/B not requested.'}`;target.append(info);
+    if(result.llm_prompt_comparison?.status==='completed'){const comp=document.createElement('div');comp.className='footnote';comp.textContent=`Prompt v1: ${Math.round(result.llm_prompt_comparison.runs.v1.accuracy*100)}% accuracy · v2: ${Math.round(result.llm_prompt_comparison.runs.v2.accuracy*100)}% · selected ${result.llm_prompt_comparison.selected_prompt} by Hot recall, accuracy, extraction, routing and latency.`;target.append(comp);}
+    else if(compare){const comp=document.createElement('div');comp.className='footnote';comp.textContent=result.llm_prompt_comparison?.reason||'Prompt A/B did not complete. Check Gemini API key, model access and quota.';target.append(comp);}
+    toast(compare?'Prompt comparison finished':'Offline evaluation finished');
+  } catch(e){toast(e.message,true);} finally {button.disabled=false;button.textContent=compare?'Run prompt A/B':'Run 30+ case evaluation';}
+}
+function csrfToken() { const item=document.cookie.split('; ').find(value=>value.startsWith('leadflow_diagnostics_csrf=')); return item?decodeURIComponent(item.split('=').slice(1).join('=')):''; }
+let diagnosticReport=null;
+function renderDiagnostics(report) {
+  diagnosticReport=report; const counts=report.counts||{}; const total=(report.results||[]).length; const overall=counts.FAIL?'Attention needed':counts.WARN?'Operational with warnings':'Healthy';
+  const database=(report.results||[]).find(item=>item.check_id==='INF-02');const provider=(report.results||[]).find(item=>item.check_id==='AI-01');$('diagnostic-health').textContent=overall;$('diagnostic-database').textContent=database?database.status:'—';$('diagnostic-ai').textContent=provider?provider.status:'—';$('diagnostic-total').textContent=total;$('diagnostic-pass').textContent=counts.PASS||0;$('diagnostic-warn').textContent=counts.WARN||0;$('diagnostic-fail').textContent=counts.FAIL||0;$('diagnostic-skipped').textContent=counts.SKIPPED||0;$('diagnostic-duration').textContent=`${report.duration_ms} ms · ${report.run_id.slice(0,8)}`;$('diagnostic-last-run').textContent=`Run ${new Date(report.completed_at).toLocaleTimeString()}`;$('diagnostic-download').disabled=false;
+  const root=$('diagnostic-results');root.replaceChildren();(report.results||[]).forEach(item=>{const details=document.createElement('details');details.className='diagnostic-result';const summary=document.createElement('summary');const badge=document.createElement('span');badge.className=`diagnostic-status diag-${item.status}`;badge.textContent=item.status;const name=document.createElement('span');name.className='diagnostic-name';name.textContent=item.name;const meta=document.createElement('span');meta.className='diagnostic-meta';meta.textContent=`${item.category} · ${item.duration_ms} ms`;summary.append(badge,name,meta);const explanation=document.createElement('div');explanation.className='diagnostic-explanation';explanation.textContent=item.explanation+(item.error?` (${item.error})`:'');details.append(summary,explanation);root.append(details);});
+}
+async function runDiagnostics() {
+  const button=$('diagnostic-run');button.disabled=true;$('diagnostic-download').disabled=true;$('diagnostic-progress').classList.add('active');button.innerHTML='<span class="loader"></span>Running checks';
+  try { const result=await api('/api/diagnostics/run',{method:'POST',headers:{'X-CSRF-Token':csrfToken()},body:'{}'});renderDiagnostics(result);toast(`Diagnostics completed: ${result.counts.PASS||0} passed, ${result.counts.FAIL||0} failed`); }
+  catch(error) { toast(error.message,true); }
+  finally { button.disabled=false;button.textContent=diagnosticReport?'Run Again':'Run Complete System Check';$('diagnostic-progress').classList.remove('active'); }
+}
+function downloadDiagnostics() { if(!diagnosticReport) return; const blob=new Blob([JSON.stringify(diagnosticReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`leadflow-diagnostics-${diagnosticReport.run_id}.json`;link.click();URL.revokeObjectURL(url); }
+$('refresh-btn').addEventListener('click',loadAll);$('score-filter').addEventListener('change',async()=>{const data=await api('/api/leads?limit=100');renderLeads(data.items);});
+document.querySelectorAll('[data-scenario]').forEach(btn=>btn.addEventListener('click',()=>runScenario(btn.dataset.scenario)));
+$('custom-form').addEventListener('submit',async(e)=>{e.preventDefault();const source=$('custom-source').value;const data={source,event_id:`custom-${source}-${crypto.randomUUID()}`,payload:{name:$('custom-name').value,email:$('custom-email').value||null,company:$('custom-company').value||null,consent_to_contact:$('custom-consent').checked,message:$('custom-message').value}};try{const result=await api('/api/demo/ingest',{method:'POST',body:JSON.stringify(data)});toast(`Processed: ${result.score.label} · ${result.action.replaceAll('_',' ')}`);$('custom-form').reset();await loadAll();openLead(result.lead_id);}catch(err){toast(err.message,true);}});
+$('eval-btn').addEventListener('click',()=>runEvaluation(false));$('prompt-eval-btn').addEventListener('click',()=>runEvaluation(true));$('drawer-close').addEventListener('click',()=>$('drawer-backdrop').classList.remove('open'));$('drawer-backdrop').addEventListener('click',e=>{if(e.target===$('drawer-backdrop'))$('drawer-backdrop').classList.remove('open');});
+$('diagnostic-run').addEventListener('click',runDiagnostics);$('diagnostic-download').addEventListener('click',downloadDiagnostics);
+loadAll();setInterval(loadAll,30000);
+</script>
+</body>
+</html>

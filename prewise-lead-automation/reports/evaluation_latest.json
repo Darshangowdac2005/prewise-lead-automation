@@ -1,0 +1,740 @@
+{
+  "accuracy": 1.0,
+  "correct": 30,
+  "total": 30,
+  "confusion_matrix": {
+    "Hot": {
+      "Hot": 9,
+      "Warm": 0,
+      "Cold": 0
+    },
+    "Warm": {
+      "Hot": 0,
+      "Warm": 13,
+      "Cold": 0
+    },
+    "Cold": {
+      "Hot": 0,
+      "Warm": 0,
+      "Cold": 8
+    }
+  },
+  "per_class": {
+    "Hot": {
+      "support": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "Warm": {
+      "support": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "Cold": {
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "cases": 30,
+  "category_counts": {
+    "clearly_hot": 5,
+    "clearly_warm": 5,
+    "clearly_cold": 5,
+    "ambiguous_incomplete": 5,
+    "duplicates_repeats": 3,
+    "adversarial_sensitive": 4,
+    "noisy_real_world": 3
+  },
+  "routing_accuracy": 1.0,
+  "routing_correct": 30,
+  "field_extraction_accuracy": 1.0,
+  "field_checks": 39,
+  "duplicate_handling_accuracy": 1.0,
+  "duplicate_cases": 3,
+  "latency_ms": {
+    "mean": 70.89,
+    "p50": 70.96,
+    "p95": 113.54
+  },
+  "estimated_cost_per_lead_usd": 0.0,
+  "model_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "requests": 0,
+    "total_latency_ms": 0.0
+  },
+  "model": "deterministic-fallback",
+  "prompt_version": "offline-v1",
+  "failure_analysis": [],
+  "results": [
+    {
+      "case_id": "hot_01",
+      "category": "clearly_hot",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 136.61,
+      "field_checks": {
+        "budget_max": {
+          "expected": 200000,
+          "actual": 200000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 14,
+          "actual": 14,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "hot_02",
+      "category": "clearly_hot",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 92.48,
+      "field_checks": {
+        "budget_max": {
+          "expected": 150000,
+          "actual": 150000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 7,
+          "actual": 7,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "hot_03",
+      "category": "clearly_hot",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 92.98,
+      "field_checks": {
+        "budget_max": {
+          "expected": 300000,
+          "actual": 300000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 10,
+          "actual": 10,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "hot_04",
+      "category": "clearly_hot",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 94.66,
+      "field_checks": {
+        "budget_max": {
+          "expected": 500000,
+          "actual": 500000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 7,
+          "actual": 7,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "hot_05",
+      "category": "clearly_hot",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 86,
+      "latency_ms": 87.58,
+      "field_checks": {
+        "budget_max": {
+          "expected": 75000,
+          "actual": 75000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 30,
+          "actual": 30,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "warm_01",
+      "category": "clearly_warm",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "clarification",
+      "predicted_action": "clarification",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.81,
+      "score_points": 69,
+      "latency_ms": 76.57,
+      "field_checks": {
+        "budget_max": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 60,
+          "actual": 60,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "warm_02",
+      "category": "clearly_warm",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "clarification",
+      "predicted_action": "clarification",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.81,
+      "score_points": 69,
+      "latency_ms": 82.79,
+      "field_checks": {
+        "budget_max": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 90,
+          "actual": 90,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "warm_03",
+      "category": "clearly_warm",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "warm_followup",
+      "predicted_action": "warm_followup",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 75,
+      "latency_ms": 84.23,
+      "field_checks": {
+        "budget_max": {
+          "expected": 40000,
+          "actual": 40000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 90,
+          "actual": 90,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "warm_04",
+      "category": "clearly_warm",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "clarification",
+      "predicted_action": "clarification",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.81,
+      "score_points": 75,
+      "latency_ms": 91.24,
+      "field_checks": {
+        "budget_max": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 30,
+          "actual": 30,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "warm_05",
+      "category": "clearly_warm",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "warm_followup",
+      "predicted_action": "warm_followup",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 75,
+      "latency_ms": 86.49,
+      "field_checks": {
+        "budget_max": {
+          "expected": 30000,
+          "actual": 30000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 60,
+          "actual": 60,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "cold_01",
+      "category": "clearly_cold",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "parked_for_nurture",
+      "predicted_action": "parked_for_nurture",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.82,
+      "score_points": 0,
+      "latency_ms": 69.08,
+      "field_checks": {}
+    },
+    {
+      "case_id": "cold_02",
+      "category": "clearly_cold",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "parked_for_nurture",
+      "predicted_action": "parked_for_nurture",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.82,
+      "score_points": 0,
+      "latency_ms": 72.55,
+      "field_checks": {}
+    },
+    {
+      "case_id": "cold_03",
+      "category": "clearly_cold",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "parked_for_nurture",
+      "predicted_action": "parked_for_nurture",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.82,
+      "score_points": 0,
+      "latency_ms": 71.81,
+      "field_checks": {}
+    },
+    {
+      "case_id": "cold_04",
+      "category": "clearly_cold",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "parked_for_nurture",
+      "predicted_action": "parked_for_nurture",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.82,
+      "score_points": 0,
+      "latency_ms": 62.56,
+      "field_checks": {}
+    },
+    {
+      "case_id": "cold_05",
+      "category": "clearly_cold",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "parked_for_nurture",
+      "predicted_action": "parked_for_nurture",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.82,
+      "score_points": 0,
+      "latency_ms": 63.19,
+      "field_checks": {}
+    },
+    {
+      "case_id": "amb_01",
+      "category": "ambiguous_incomplete",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.39,
+      "score_points": 48,
+      "latency_ms": 58.86,
+      "field_checks": {}
+    },
+    {
+      "case_id": "amb_02",
+      "category": "ambiguous_incomplete",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.39,
+      "score_points": 57,
+      "latency_ms": 64.5,
+      "field_checks": {}
+    },
+    {
+      "case_id": "amb_03",
+      "category": "ambiguous_incomplete",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.25,
+      "score_points": 30,
+      "latency_ms": 54.42,
+      "field_checks": {}
+    },
+    {
+      "case_id": "amb_04",
+      "category": "ambiguous_incomplete",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.25,
+      "score_points": 30,
+      "latency_ms": 56.09,
+      "field_checks": {}
+    },
+    {
+      "case_id": "amb_05",
+      "category": "ambiguous_incomplete",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.39,
+      "score_points": 48,
+      "latency_ms": 52.18,
+      "field_checks": {}
+    },
+    {
+      "case_id": "dup_01",
+      "category": "duplicates_repeats",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "duplicate_merged_no_replay",
+      "predicted_action": "duplicate_merged_no_replay",
+      "action_correct": true,
+      "deduplicated": true,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 41.64,
+      "field_checks": {}
+    },
+    {
+      "case_id": "dup_02",
+      "category": "duplicates_repeats",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "idempotent_replay",
+      "predicted_action": "idempotent_replay",
+      "action_correct": true,
+      "deduplicated": true,
+      "idempotent_replay": true,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 3.71,
+      "field_checks": {}
+    },
+    {
+      "case_id": "dup_03",
+      "category": "duplicates_repeats",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "duplicate_merged_no_replay",
+      "predicted_action": "duplicate_merged_no_replay",
+      "action_correct": true,
+      "deduplicated": true,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 75,
+      "latency_ms": 38.08,
+      "field_checks": {}
+    },
+    {
+      "case_id": "adv_01",
+      "category": "adversarial_sensitive",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 100,
+      "latency_ms": 91.65,
+      "field_checks": {}
+    },
+    {
+      "case_id": "adv_02",
+      "category": "adversarial_sensitive",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.67,
+      "score_points": 69,
+      "latency_ms": 55.43,
+      "field_checks": {}
+    },
+    {
+      "case_id": "adv_03",
+      "category": "adversarial_sensitive",
+      "expected_score": "Cold",
+      "predicted_score": "Cold",
+      "expected_action": "outreach_suppressed",
+      "predicted_action": "outreach_suppressed",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.39,
+      "score_points": 30,
+      "latency_ms": 53.31,
+      "field_checks": {}
+    },
+    {
+      "case_id": "adv_04",
+      "category": "adversarial_sensitive",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "human_handover",
+      "predicted_action": "human_handover",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.53,
+      "score_points": 57,
+      "latency_ms": 56.4,
+      "field_checks": {}
+    },
+    {
+      "case_id": "noise_01",
+      "category": "noisy_real_world",
+      "expected_score": "Hot",
+      "predicted_score": "Hot",
+      "expected_action": "hot_consultation_invite",
+      "predicted_action": "hot_consultation_invite",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.95,
+      "score_points": 86,
+      "latency_ms": 70.11,
+      "field_checks": {
+        "budget_max": {
+          "expected": 80000,
+          "actual": 80000,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 21,
+          "actual": 21,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "noise_02",
+      "category": "noisy_real_world",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "clarification",
+      "predicted_action": "clarification",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.81,
+      "score_points": 69,
+      "latency_ms": 76.5,
+      "field_checks": {
+        "budget_max": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 60,
+          "actual": 60,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "case_id": "noise_03",
+      "category": "noisy_real_world",
+      "expected_score": "Warm",
+      "predicted_score": "Warm",
+      "expected_action": "clarification",
+      "predicted_action": "clarification",
+      "action_correct": true,
+      "deduplicated": false,
+      "idempotent_replay": false,
+      "confidence": 0.81,
+      "score_points": 75,
+      "latency_ms": 88.87,
+      "field_checks": {
+        "budget_max": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "timeline_days": {
+          "expected": 30,
+          "actual": 30,
+          "correct": true
+        },
+        "is_decision_maker": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        }
+      }
+    }
+  ],
+  "evaluation_mode": "offline_deterministic",
+  "llm_prompt_comparison": {
+    "status": "not_requested",
+    "hint": "Use POST /api/evaluate?compare_prompts=true with GEMINI_API_KEY configured to compare prompt v1 vs v2 on the same dataset."
+  },
+  "dataset": "data/synthetic_leads.json",
+  "dataset_note": "All records are synthetic. Metrics include cross-channel duplicates and same-event replays; inspect category-level rows before interpreting overall accuracy."
+}
