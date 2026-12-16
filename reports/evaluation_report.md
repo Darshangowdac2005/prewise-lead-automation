@@ -1,8 +1,8 @@
 # Evaluation Report — LeadFlow Intelligence
 
-**Mode:** offline_deterministic  
-**Cases:** 30  
-**Model:** deterministic-fallback  
+**Mode:** offline_deterministic
+**Cases:** 30
+**Model:** deterministic-fallback
 **Prompt:** offline-v1
 
 ## Dataset composition

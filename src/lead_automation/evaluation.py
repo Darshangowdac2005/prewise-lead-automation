@@ -195,9 +195,9 @@ def run_evaluation(compare_prompts: bool = False) -> dict[str, Any]:
 def render_report(report: dict[str, Any]) -> str:
     lines = [
         "# Evaluation Report — LeadFlow Intelligence", "",
-        f"**Mode:** {report.get('evaluation_mode', 'offline')}  ",
-        f"**Cases:** {report.get('cases', 0)}  ",
-        f"**Model:** {report.get('model', 'unknown')}  ",
+        f"**Mode:** {report.get('evaluation_mode', 'offline')}",
+        f"**Cases:** {report.get('cases', 0)}",
+        f"**Model:** {report.get('model', 'unknown')}",
         f"**Prompt:** {report.get('prompt_version', 'unknown')}", "",
         "## Dataset composition", "",
         "| Case family | Cases |", "|---|---:|",
