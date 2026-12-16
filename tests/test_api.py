@@ -180,3 +180,29 @@ def test_diagnostics_require_operator_session_and_are_isolated(client: TestClien
 
     live = client.post("/api/diagnostics/live-provider", headers={"X-CSRF-Token": csrf})
     assert live.status_code == 409
+
+
+def test_production_diagnostics_endpoint_allows_only_explicit_temporary_sqlite(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real CRM is created before production mode; diagnostics creates only opted-in temporary SQLite."""
+    db_url = f"sqlite:///{tmp_path / 'configured-crm.db'}"
+    db = Database(db_url)
+    config = Settings(
+        database_url="postgresql+psycopg://diagnostic:placeholder@example.test/leadflow",
+        llm_mode="offline", gemini_api_key=None, gemini_model="gemini-3.5-flash-lite",
+        max_automated_messages=2, max_delivery_attempts=2, booking_url=None,
+        webhook_secret="production-webhook-secret", operator_secret="production-operator-secret",
+        data_hash_secret="production-data-hash-secret", owner_name="Test Owner", app_env="production",
+    )
+    flow = LeadWorkflow(db=db, qualifier=HeuristicQualifier(), config=config)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setattr(api_module, "workflow", flow)
+    monkeypatch.setattr(api_module, "settings", config)
+    with TestClient(api_module.app, base_url="https://testserver") as production_client:
+        session = production_client.post("/api/operator/diagnostic-session", headers={"X-Operator-Secret": "production-operator-secret"})
+        assert session.status_code == 200
+        response = production_client.post("/api/diagnostics/run", headers={"X-CSRF-Token": session.json()["csrf_token"]}, json={})
+        assert response.status_code == 200
+        checks = {item["check_id"]: item for item in response.json()["results"]}
+        assert checks["INF-04"]["status"] == "PASS"
+    db.close()

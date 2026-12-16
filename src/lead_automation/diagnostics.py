@@ -130,12 +130,12 @@ class DiagnosticsService:
         # including every failure path below.
         with tempfile.TemporaryDirectory(prefix="leadflow-diagnostics-") as temp_dir:
             db_path = Path(temp_dir) / "diagnostics.db"
-            db = Database(f"sqlite:///{db_path}")
-            cfg = replace(self.settings, database_url=f"sqlite:///{db_path}", llm_mode="offline",
-                          gemini_api_key=None, app_env="diagnostics", max_delivery_attempts=2)
-            flow = LeadWorkflow(db=db, qualifier=HeuristicQualifier(), config=cfg,
-                                delivery_adapter=SimulatedDeliveryAdapter())
+            db = Database(f"sqlite:///{db_path}", allow_ephemeral=True)
             try:
+                cfg = replace(self.settings, database_url=f"sqlite:///{db_path}", llm_mode="offline",
+                              gemini_api_key=None, app_env="diagnostics", max_delivery_attempts=2)
+                flow = LeadWorkflow(db=db, qualifier=HeuristicQualifier(), config=cfg,
+                                    delivery_adapter=SimulatedDeliveryAdapter())
                 results.extend(self._database_checks(run_id, db, flow))
                 results.extend(self._workflow_checks(run_id, db, flow, cfg, db_path))
                 results.extend(self._security_checks(run_id, db, flow))
@@ -351,9 +351,12 @@ class DiagnosticsService:
         return [self._check(run_id, check_id, name, "Reliability", callback) for check_id, name, callback in checks]
 
     def _fallback_check(self, db_path: Path, cfg: Settings) -> tuple[str, str]:
-        flow = LeadWorkflow(db=Database(f"sqlite:///{db_path}"), qualifier=_FailingQualifier(), config=cfg)
-        result = flow.process(self._payload(f"diag-fallback-{uuid.uuid4()}", "website", "Need a website.", email=f"fallback-{uuid.uuid4()}@example.test"))
-        flow.db.close()
+        db = Database(f"sqlite:///{db_path}", allow_ephemeral=True)
+        try:
+            flow = LeadWorkflow(db=db, qualifier=_FailingQualifier(), config=cfg)
+            result = flow.process(self._payload(f"diag-fallback-{uuid.uuid4()}", "website", "Need a website.", email=f"fallback-{uuid.uuid4()}@example.test"))
+        finally:
+            db.close()
         return ("PASS", "Synthetic provider failure fell back to deterministic extraction safely.") if result.qualification else ("FAIL", "Fallback did not produce a typed qualification.")
 
     def _database_failure_check(self) -> tuple[str, str]:
@@ -366,9 +369,12 @@ class DiagnosticsService:
 
     def _delivery_retry_check(self, db_path: Path, cfg: Settings) -> tuple[str, str]:
         adapter = _FailOnceDelivery()
-        flow = LeadWorkflow(db=Database(f"sqlite:///{db_path}"), qualifier=HeuristicQualifier(), config=cfg, delivery_adapter=adapter)
-        result = flow.process(self._payload("diag-delivery", "website", "I am a founder. Need CRM, budget ₹2 lakh in 2 weeks.", email="delivery-diagnostic@example.test"))
-        flow.db.close()
+        db = Database(f"sqlite:///{db_path}", allow_ephemeral=True)
+        try:
+            flow = LeadWorkflow(db=db, qualifier=HeuristicQualifier(), config=cfg, delivery_adapter=adapter)
+            result = flow.process(self._payload("diag-delivery", "website", "I am a founder. Need CRM, budget ₹2 lakh in 2 weeks.", email="delivery-diagnostic@example.test"))
+        finally:
+            db.close()
         return ("PASS", "Synthetic delivery failure retried within the configured bounded limit.") if adapter.calls == 2 and result.status == LeadStatus.FOLLOW_UP_SENT else ("FAIL", "Delivery retry behavior was not bounded as expected.")
 
     @staticmethod

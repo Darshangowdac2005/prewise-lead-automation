@@ -270,3 +270,28 @@ def test_production_database_refuses_ephemeral_sqlite(tmp_path: Path, monkeypatc
     monkeypatch.setenv("APP_ENV", "production")
     with pytest.raises(ValueError, match="managed PostgreSQL"):
         Database(f"sqlite:///{tmp_path / 'should-not-be-used.db'}")
+
+
+def test_production_diagnostics_can_explicitly_use_temporary_sqlite(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    db = Database(f"sqlite:///{tmp_path / 'diagnostics-only.db'}", allow_ephemeral=True)
+    try:
+        assert db.counts()["leads"] == 0
+    finally:
+        db.close()
+    with pytest.raises(ValueError, match="managed PostgreSQL"):
+        Database(
+            "mysql://diagnostic:placeholder@example.test/leadflow",
+            allow_ephemeral=True,
+        )
+
+def test_production_guard_rejects_mysql_even_with_ephemeral_allowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+
+    with pytest.raises(ValueError, match="managed PostgreSQL"):
+        Database(
+            "mysql://diagnostic:placeholder@example.test/leadflow",
+            allow_ephemeral=True,
+        )

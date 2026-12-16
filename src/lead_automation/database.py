@@ -121,12 +121,25 @@ def _parse_json(value: str | None, default: Any = None) -> Any:
 class Database:
     """Single repository for SQLite in dev and managed Postgres in deployment."""
 
-    def __init__(self, url: str):
+    def __init__(self, url: str, *, allow_ephemeral: bool = False):
         self.url = url
         # Never silently fall back to Render's ephemeral local filesystem for CRM data.
         # A missing production DATABASE_URL should fail visibly instead of losing leads.
-        if os.getenv("APP_ENV", "development").lower() == "production" and not url.startswith(("postgres://", "postgresql://", "postgresql+psycopg://")):
-            raise ValueError("Production requires DATABASE_URL to point to managed PostgreSQL (for example Neon); SQLite is only for local development/tests.")
+        # Isolated diagnostics must opt in explicitly; ordinary application databases
+        # can never bypass this guard by accident.
+        is_managed_postgres = url.startswith(
+            ("postgres://", "postgresql://", "postgresql+psycopg://")
+        )
+        is_ephemeral_sqlite = allow_ephemeral and url.startswith("sqlite:///")
+
+        if (
+            os.getenv("APP_ENV", "development").lower() == "production"
+            and not (is_managed_postgres or is_ephemeral_sqlite)
+        ):
+            raise ValueError(
+                "Production requires DATABASE_URL to point to managed PostgreSQL "
+                "(for example Neon); SQLite is only for local development/tests."
+            )
         connect_args: dict[str, Any] = {}
         if url.startswith("sqlite:"):
             connect_args = {"check_same_thread": False, "timeout": 15}
