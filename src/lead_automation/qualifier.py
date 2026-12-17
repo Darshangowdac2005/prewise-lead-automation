@@ -232,7 +232,7 @@ class GeminiQualifier:
                     config=types.GenerateContentConfig(
                         temperature=0,
                         response_mime_type="application/json",
-                        response_schema=Qualification,
+                        response_json_schema=Qualification.model_json_schema(),
                     ),
                 )
                 self.request_count += 1
