@@ -309,32 +309,28 @@ def run_live_provider_diagnostic(request: Request, x_csrf_token: str | None = He
 
 @app.get("/api/demo/elevenlabs-voices", include_in_schema=False)
 def temporary_elevenlabs_voice_list(x_demo_token: str | None = Header(default=None)) -> JSONResponse:
-    """List only account-owned voices for the temporary, protected demo workflow."""
+    """List free-tier default and account-owned voices for the temporary demo workflow."""
     expected_token = os.getenv("ELEVENLABS_DEMO_TOKEN", "")
     if not expected_token or not secrets.compare_digest(x_demo_token or "", expected_token):
         raise HTTPException(status_code=404, detail="Not found")
     api_key = os.getenv("ELEVENLABS_API_KEY", "")
     if not api_key:
         raise HTTPException(status_code=503, detail="ElevenLabs is not configured.")
+    headers = {"xi-api-key": api_key}
     try:
-        result = httpx.get(
-            "https://api.elevenlabs.io/v2/voices",
-            params={"voice_type": "personal", "page_size": 100},
-            headers={"xi-api-key": api_key},
-            timeout=httpx.Timeout(45.0),
-        )
+        personal = httpx.get("https://api.elevenlabs.io/v2/voices", params={"voice_type": "personal", "page_size": 100}, headers=headers, timeout=httpx.Timeout(45.0))
+        defaults = httpx.get("https://api.elevenlabs.io/v2/voices", params={"voice_type": "default", "page_size": 100}, headers=headers, timeout=httpx.Timeout(45.0))
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail="ElevenLabs voice-list request failed.") from exc
-    if result.status_code >= 400:
-        return JSONResponse(content={"error": "ElevenLabs voice-list request failed", "status": result.status_code}, status_code=502)
-    data = result.json()
-    voices = data.get("voices", [])
-    safe_voices = [
-        {"voice_id": v.get("voice_id"), "name": v.get("name"), "category": v.get("category"),
-         "is_owner": v.get("is_owner"), "labels": v.get("labels", {})}
-        for v in voices if v.get("is_owner") is True
-    ]
-    return JSONResponse(content={"owned_voices": safe_voices, "count": len(safe_voices)}, headers={"Cache-Control": "no-store"})
+    if personal.status_code >= 400 or defaults.status_code >= 400:
+        return JSONResponse(content={"error": "ElevenLabs voice-list request failed", "status": max(personal.status_code, defaults.status_code)}, status_code=502)
+    own = personal.json().get("voices", [])
+    default = defaults.json().get("voices", [])
+    safe = lambda v: {"voice_id": v.get("voice_id"), "name": v.get("name"), "category": v.get("category"), "is_owner": v.get("is_owner"), "available_for_tiers": v.get("available_for_tiers"), "labels": v.get("labels", {})}
+    return JSONResponse(content={
+        "owned_voices": [safe(v) for v in own if v.get("is_owner") is True],
+        "default_voices": [safe(v) for v in default],
+    }, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/demo/elevenlabs-voiceover", include_in_schema=False)
