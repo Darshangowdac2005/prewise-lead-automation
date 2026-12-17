@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import hashlib
 import hmac
 import secrets
@@ -15,6 +16,7 @@ from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+import httpx
 
 from .config import settings
 from .database import Database
@@ -303,6 +305,44 @@ def run_live_provider_diagnostic(request: Request, x_csrf_token: str | None = He
     if not settings.diagnostics_live_provider_test_enabled:
         raise HTTPException(status_code=409, detail="Set DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED=true before running a live provider diagnostic.")
     return DiagnosticsService(settings, app.version, BASE_DIR, configured_db=workflow.db).run_live_provider_check()
+
+
+@app.post("/api/demo/elevenlabs-voiceover", include_in_schema=False)
+def temporary_elevenlabs_voiceover(payload: dict[str, Any], x_demo_token: str | None = Header(default=None)) -> JSONResponse:
+    """Short-lived, token-protected ElevenLabs narration helper; removed after demo render."""
+    expected_token = os.getenv("ELEVENLABS_DEMO_TOKEN", "")
+    if not expected_token or not secrets.compare_digest(x_demo_token or "", expected_token):
+        raise HTTPException(status_code=404, detail="Not found")
+    api_key = os.getenv("ELEVENLABS_API_KEY", "")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="ElevenLabs is not configured.")
+    text = payload.get("text")
+    if not isinstance(text, str) or not text.strip() or len(text) > 9000:
+        raise HTTPException(status_code=422, detail="text must contain 1 to 9000 characters.")
+    # Use ElevenLabs' stock Rachel voice and character-timed output to sync narration to the capture.
+    url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM/with-timestamps"
+    try:
+        result = httpx.post(
+            url,
+            params={"output_format": "mp3_44100_128"},
+            headers={"xi-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "text": text,
+                "model_id": "eleven_multilingual_v2",
+                "voice_settings": {
+                    "stability": 0.48,
+                    "similarity_boost": 0.82,
+                    "style": 0.22,
+                    "use_speaker_boost": True,
+                },
+            },
+            timeout=httpx.Timeout(180.0),
+        )
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="ElevenLabs request could not be completed.") from exc
+    if result.status_code >= 400:
+        raise HTTPException(status_code=502, detail=f"ElevenLabs returned HTTP {result.status_code}.")
+    return JSONResponse(content=result.json(), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/scenarios")
