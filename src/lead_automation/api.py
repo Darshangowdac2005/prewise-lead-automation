@@ -232,44 +232,14 @@ def opt_out(lead_id: str, x_operator_secret: str | None = Header(default=None)) 
 
 
 @app.post("/api/evaluate")
-def evaluate(
-    compare_prompts: bool = False,
-    x_operator_secret: str | None = Header(default=None),
-    x_prompt_ab_token: str | None = Header(default=None),
-) -> dict[str, Any]:
+def evaluate(compare_prompts: bool = False, x_operator_secret: str | None = Header(default=None)) -> dict[str, Any]:
     if compare_prompts:
-        temporary_token = os.getenv("LEADFLOW_PROMPT_AB_TEMP_TOKEN", "")
-        try:
-            temporary_expiry = int(os.getenv("LEADFLOW_PROMPT_AB_TEMP_TOKEN_EXPIRES", "0"))
-        except ValueError:
-            temporary_expiry = 0
-        temporary_token_valid = bool(
-            temporary_token
-            and time.time() < temporary_expiry
-            and x_prompt_ab_token
-            and secrets.compare_digest(x_prompt_ab_token, temporary_token)
-        )
-        if not temporary_token_valid:
-            _check_operator_secret(x_operator_secret)
+        _check_operator_secret(x_operator_secret)
     try:
         return run_evaluation(compare_prompts=compare_prompts)
     except Exception as exc:
-        import traceback
-        frames = traceback.extract_tb(exc.__traceback__)
-        print(
-            "EVALUATION_DEBUG:",
-            json.dumps({
-                "error_type": type(exc).__name__,
-                "frames": [
-                    {"file": Path(frame.filename).name, "line": frame.lineno, "function": frame.name}
-                    for frame in frames
-                ],
-            }),
-            flush=True,
-        )
         workflow.db.add_error("evaluation", exc, {})
         raise HTTPException(status_code=500, detail="Evaluation run failed. See error queue.") from exc
-
 
 @app.post("/api/operator/diagnostic-session")
 def create_diagnostic_session(response: Response, x_operator_secret: str | None = Header(default=None)) -> dict[str, Any]:
