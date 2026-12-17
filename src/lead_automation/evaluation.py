@@ -50,7 +50,7 @@ def _metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def _run_once(qualifier_factory: Callable[[], Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     samples = _load_dataset()
     with tempfile.TemporaryDirectory(prefix="leadflow-eval-") as tmp:
-        db = Database(f"sqlite:///{tmp}/eval.db")
+        db = Database(f"sqlite:///{tmp}/eval.db", allow_ephemeral=True)
         cfg = Settings(database_url=f"sqlite:///{tmp}/eval.db", llm_mode="offline",
                        gemini_api_key=None, gemini_model=settings.gemini_model,
                        max_automated_messages=2, booking_url=None,
