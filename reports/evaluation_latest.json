@@ -1,5 +1,5 @@
 {
-  "accuracy": 1.0,
+  "accuracy": 1,
   "correct": 30,
   "total": 30,
   "confusion_matrix": {
@@ -22,21 +22,21 @@
   "per_class": {
     "Hot": {
       "support": 9,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
     },
     "Warm": {
       "support": 13,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
     },
     "Cold": {
       "support": 8,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
     }
   },
   "cases": 30,
@@ -49,23 +49,23 @@
     "adversarial_sensitive": 4,
     "noisy_real_world": 3
   },
-  "routing_accuracy": 1.0,
+  "routing_accuracy": 1,
   "routing_correct": 30,
-  "field_extraction_accuracy": 1.0,
+  "field_extraction_accuracy": 1,
   "field_checks": 39,
-  "duplicate_handling_accuracy": 1.0,
+  "duplicate_handling_accuracy": 1,
   "duplicate_cases": 3,
   "latency_ms": {
-    "mean": 70.89,
-    "p50": 70.96,
-    "p95": 113.54
+    "mean": 79.1,
+    "p50": 87.05,
+    "p95": 138.32
   },
-  "estimated_cost_per_lead_usd": 0.0,
+  "estimated_cost_per_lead_usd": 0,
   "model_usage": {
     "input_tokens": 0,
     "output_tokens": 0,
     "requests": 0,
-    "total_latency_ms": 0.0
+    "total_latency_ms": 0
   },
   "model": "deterministic-fallback",
   "prompt_version": "offline-v1",
@@ -732,8 +732,169 @@
   ],
   "evaluation_mode": "offline_deterministic",
   "llm_prompt_comparison": {
-    "status": "not_requested",
-    "hint": "Use POST /api/evaluate?compare_prompts=true with GEMINI_API_KEY configured to compare prompt v1 vs v2 on the same dataset."
+    "status": "completed",
+    "same_dataset": true,
+    "dataset": "data/synthetic_leads.json",
+    "cases": 30,
+    "model": "gemini-3.5-flash-lite",
+    "runs": {
+      "v1": {
+        "status": "completed",
+        "accuracy": 1,
+        "per_class": {
+          "Hot": {
+            "support": 9,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "Warm": {
+            "support": 13,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "Cold": {
+            "support": 8,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          }
+        },
+        "routing_accuracy": 0.967,
+        "field_extraction_accuracy": 0.949,
+        "duplicate_handling_accuracy": 1,
+        "latency_ms": {
+          "mean": 1656.01,
+          "p50": 1328.57,
+          "p95": 4367.98
+        },
+        "model_usage": {
+          "input_tokens": 6062,
+          "output_tokens": 3481,
+          "requests": 16,
+          "total_latency_ms": 41235.77
+        },
+        "estimated_cost_per_lead_usd": null,
+        "model": "gemini-3.5-flash-lite",
+        "prompt_version": "v1",
+        "failure_analysis": [
+          {
+            "case_id": "hot_04",
+            "category": "clearly_hot",
+            "expected_score": "Hot",
+            "predicted_score": "Hot",
+            "expected_action": "hot_consultation_invite",
+            "predicted_action": "hot_consultation_invite",
+            "field_failures": {
+              "timeline_days": {
+                "expected": 7,
+                "actual": null,
+                "correct": false
+              }
+            }
+          },
+          {
+            "case_id": "warm_02",
+            "category": "clearly_warm",
+            "expected_score": "Warm",
+            "predicted_score": "Warm",
+            "expected_action": "clarification",
+            "predicted_action": "clarification",
+            "field_failures": {
+              "is_decision_maker": {
+                "expected": true,
+                "actual": false,
+                "correct": false
+              }
+            }
+          },
+          {
+            "case_id": "cold_03",
+            "category": "clearly_cold",
+            "expected_score": "Cold",
+            "predicted_score": "Cold",
+            "expected_action": "parked_for_nurture",
+            "predicted_action": "human_handover",
+            "field_failures": {}
+          }
+        ]
+      },
+      "v2": {
+        "status": "completed",
+        "accuracy": 0.967,
+        "per_class": {
+          "Hot": {
+            "support": 9,
+            "precision": 1,
+            "recall": 0.889,
+            "f1": 0.941
+          },
+          "Warm": {
+            "support": 13,
+            "precision": 0.929,
+            "recall": 1,
+            "f1": 0.963
+          },
+          "Cold": {
+            "support": 8,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          }
+        },
+        "routing_accuracy": 0.9,
+        "field_extraction_accuracy": 1,
+        "duplicate_handling_accuracy": 1,
+        "latency_ms": {
+          "mean": 591.89,
+          "p50": 403.34,
+          "p95": 2036.42
+        },
+        "model_usage": {
+          "input_tokens": 2990,
+          "output_tokens": 1004,
+          "requests": 5,
+          "total_latency_ms": 7574.93
+        },
+        "estimated_cost_per_lead_usd": null,
+        "model": "gemini-3.5-flash-lite",
+        "prompt_version": "v2",
+        "failure_analysis": [
+          {
+            "case_id": "noise_01",
+            "category": "noisy_real_world",
+            "expected_score": "Hot",
+            "predicted_score": "Warm",
+            "expected_action": "hot_consultation_invite",
+            "predicted_action": "warm_followup",
+            "field_failures": {}
+          },
+          {
+            "case_id": "noise_02",
+            "category": "noisy_real_world",
+            "expected_score": "Warm",
+            "predicted_score": "Warm",
+            "expected_action": "clarification",
+            "predicted_action": "warm_followup",
+            "field_failures": {}
+          },
+          {
+            "case_id": "noise_03",
+            "category": "noisy_real_world",
+            "expected_score": "Warm",
+            "predicted_score": "Warm",
+            "expected_action": "clarification",
+            "predicted_action": "warm_followup",
+            "field_failures": {}
+          }
+        ]
+      }
+    },
+    "selected_prompt": "v1",
+    "selection_rule": "Lexicographic: Hot recall → overall accuracy → field extraction → routing correctness → lower p95 latency; exact ties prefer v2.",
+    "selection_reason": "V1 ranked highest under the predeclared selection rule. V2 has the stronger explicit trust boundary, 100% field extraction and lower latency, but it missed one Hot lead and had lower routing correctness. Scoring and routing remain deterministic application code for both prompts.",
+    "note": "A/B results are Gemini extraction measurements on the same 30 synthetic leads. Cost is not calculated because Gemini input/output price environment variables were not configured. Application scoring and routing remain deterministic."
   },
   "dataset": "data/synthetic_leads.json",
   "dataset_note": "All records are synthetic. Metrics include cross-channel duplicates and same-event replays; inspect category-level rows before interpreting overall accuracy."
