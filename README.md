@@ -85,7 +85,7 @@ curl -X POST "http://127.0.0.1:8000/api/evaluate?compare_prompts=true"
 python scripts/run_prompt_ab.py
 ```
 
-This runs prompt v1 and v2 on the same 30 synthetic cases. It can make at least 60 model requests (more if output repair is needed), so only run it when API quota is available. The report includes token usage and latency. To estimate API cost, set `GEMINI_INPUT_COST_PER_1M_USD` and `GEMINI_OUTPUT_COST_PER_1M_USD` using the current pricing for the model/project you actually use. If those values are unset, the report does not invent a price.
+This runs prompt v1 and v2 on the same 30 synthetic cases. It can consume Gemini quota; the number of requests depends on duplicate/replay cases and bounded output-repair retries, so run it only when API quota is available. The report includes token usage and latency. To estimate API cost, set `GEMINI_INPUT_COST_PER_1M_USD` and `GEMINI_OUTPUT_COST_PER_1M_USD` using the current pricing for the model/project you actually use. If those values are unset, the report does not invent a price. The completed comparison for this assessment is recorded in `reports/evaluation_report.md`.
 
 ## Try the workflow with curl
 
@@ -157,7 +157,7 @@ Reports use only `PASS`, `FAIL`, `WARN`, and `SKIPPED`; they include sanitized e
 
 In production, diagnostics require a short-lived signed HttpOnly operator session plus a SameSite CSRF token. The session is minted only by an operator client that supplies `X-Operator-Secret`; that secret is never embedded in dashboard JavaScript. In local development without an operator secret, isolated diagnostics remain available for the assessment demo. Runs are rate-limited and overlapping runs return `409`.
 
-`POST /api/diagnostics/live-provider` is a separate protected, opt-in Gemini structured-output probe. It uses one synthetic payload (with the qualifier's bounded repair behavior) and never changes CRM state. A one-off AI-02 live extraction check passed with synthetic data; `DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED` is now `false`. This probe is separate from the optional live prompt A/B comparison, which has not been run. Ordinary diagnostics never invoke the probe.
+`POST /api/diagnostics/live-provider` is a separate protected, opt-in Gemini structured-output probe. It uses one synthetic payload (with the qualifier's bounded repair behavior) and never changes CRM state. A one-off AI-02 live extraction check passed with synthetic data; `DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED` is now `false`. This probe is separate from the live prompt A/B comparison, which was run on the same 30 synthetic cases and is documented in the evaluation report. Ordinary diagnostics never invoke the probe.
 
 ## Free-tier deployment
 
@@ -188,13 +188,14 @@ For a production deployment, configure `OPERATOR_SECRET` separately from `WEBHOO
 
 - **Dashboard:** [https://leadflow-intelligence-kuiu.onrender.com](https://leadflow-intelligence-kuiu.onrender.com)
 - **API documentation:** [https://leadflow-intelligence-kuiu.onrender.com/docs](https://leadflow-intelligence-kuiu.onrender.com/docs)
-- **Latest deployed commit:** `1ca50a5` — Fix Gemini structured output schema.
+- **Production evaluation fix:** isolated evaluation SQLite is explicitly allowed only for the temporary test database; the live CRM remains on managed PostgreSQL.
 - **Local tests:** `pytest -q` — **27 passed**.
 - **GitHub Actions:** push workflow run **#4** completed successfully.
 - **Production database and extraction:** PostgreSQL; Gemini extraction works with `gemini-3.5-flash-lite`.
 - **Production standard diagnostics:** **32 PASS, 0 FAIL, 0 WARN, 2 SKIPPED**. `AI-01` is skipped because the standard suite does not make live Gemini calls; `UI-03` is skipped because server-side diagnostics do not run browser automation. The separate one-off **AI-02** live Gemini structured extraction check passed on synthetic data; the live-provider diagnostic flag is now disabled.
-- **Outstanding:** Playwright/UI-03 browser rendering automation and live prompt A/B comparison have not been run.
-- **Offline evaluation:** 30 curated synthetic cases. Its perfect result is a regression result for this dataset, not a measure or prediction of production accuracy.
+- **Browser walkthrough verification:** production dashboard loaded; Hot, Warm, Cold, adversarial and complaint scenario requests each returned HTTP 200; all five detail drawers opened; no browser page errors or failed requests were recorded. `UI-03` remains skipped in the server-side diagnostics because those diagnostics do not launch a browser.
+- **Offline evaluation:** 30 curated synthetic cases; 100% classification, Hot recall, routing and annotated-field accuracy on this set. This is a deterministic regression result, not a measure or prediction of production accuracy.
+- **Gemini prompt A/B:** completed on the same 30 cases with `gemini-3.5-flash-lite`. V1 selected under the documented priority rule: 100% classification accuracy and Hot recall, 94.9% annotated-field accuracy, 96.7% routing. V2: 96.7% classification accuracy, 88.9% Hot recall, 100% field extraction and 90.0% routing. V2 had lower p95 latency (2.04 s vs 4.37 s); V1 was selected because the rubric prioritises Hot recall and overall accuracy. See `reports/evaluation_report.md` for per-case failures and token usage. Cost was not calculated because model price environment variables were not configured.
 
 These are assessment verification results, not production performance claims. Continue to use synthetic data only; the public demo has no real channel delivery and the outbox remains simulated.
 
