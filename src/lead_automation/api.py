@@ -341,7 +341,22 @@ def temporary_elevenlabs_voiceover(payload: dict[str, Any], x_demo_token: str | 
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail="ElevenLabs request could not be completed.") from exc
     if result.status_code >= 400:
-        raise HTTPException(status_code=502, detail=f"ElevenLabs returned HTTP {result.status_code}.")
+        try:
+            provider_error = result.json().get("detail", {})
+            if isinstance(provider_error, dict):
+                safe_error = {
+                    "status": provider_error.get("status", "provider_error"),
+                    "message": provider_error.get("message", "Request rejected."),
+                }
+            else:
+                safe_error = {"status": "provider_error", "message": "Request rejected."}
+        except (ValueError, AttributeError):
+            safe_error = {"status": "provider_error", "message": "Request rejected."}
+        return JSONResponse(
+            content={"error": "ElevenLabs request failed", "provider_error": safe_error},
+            status_code=502,
+            headers={"Cache-Control": "no-store"},
+        )
     return JSONResponse(content=result.json(), headers={"Cache-Control": "no-store"})
 
 
