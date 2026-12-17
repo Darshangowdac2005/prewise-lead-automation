@@ -254,6 +254,19 @@ def evaluate(
     try:
         return run_evaluation(compare_prompts=compare_prompts)
     except Exception as exc:
+        import traceback
+        frames = traceback.extract_tb(exc.__traceback__)
+        print(
+            "EVALUATION_DEBUG:",
+            json.dumps({
+                "error_type": type(exc).__name__,
+                "frames": [
+                    {"file": Path(frame.filename).name, "line": frame.lineno, "function": frame.name}
+                    for frame in frames
+                ],
+            }),
+            flush=True,
+        )
         workflow.db.add_error("evaluation", exc, {})
         raise HTTPException(status_code=500, detail="Evaluation run failed. See error queue.") from exc
 
