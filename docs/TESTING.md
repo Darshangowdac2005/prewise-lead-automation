@@ -4,7 +4,7 @@
 
 - **Local tests:** `pytest -q` — **27 passed**.
 - **GitHub Actions:** push workflow run **#4** completed successfully.
-- **Latest deployed commit:** `1ca50a5` — Fix Gemini structured output schema.
+- **Production evaluation fix:** isolated evaluation SQLite is explicitly allowed only for the temporary test database; the live CRM remains on managed PostgreSQL.
 - **Production dashboard:** [https://leadflow-intelligence-kuiu.onrender.com](https://leadflow-intelligence-kuiu.onrender.com)
 - **Production API documentation:** [https://leadflow-intelligence-kuiu.onrender.com/docs](https://leadflow-intelligence-kuiu.onrender.com/docs)
 - **Production database:** PostgreSQL.
@@ -16,7 +16,7 @@ The two skipped standard checks are:
 - `AI-01` — the provider-mode check skips live Gemini requests during ordinary diagnostics to avoid unexpected quota use. Separately, the one-off `AI-02` live structured-extraction check passed using a synthetic payload. `DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED` is now `false`; do not invoke the live-provider endpoint.
 - `UI-03` — server-side diagnostics do not launch a browser or verify frontend rendering. Playwright/browser verification remains outstanding and must not be reported as completed.
 
-The optional live prompt A/B comparison has **not** been run. It is separate from the successful one-off AI-02 extraction check.
+The live prompt A/B comparison has been completed on the same 30 synthetic leads using `gemini-3.5-flash-lite`. V1 achieved 100% classification accuracy and 100% Hot recall, with 94.9% annotated-field extraction and 96.7% routing correctness. V2 achieved 96.7% classification accuracy, 88.9% Hot recall, 100% annotated-field extraction and 90.0% routing correctness. V2 was faster (p95 2.04 seconds vs V1 4.37 seconds), but V1 was selected under the predeclared rule prioritising Hot recall and overall accuracy. See `reports/evaluation_report.md` for full metrics and failure analysis. Cost was not calculated because Gemini input/output price environment variables were not configured. This comparison is separate from the successful one-off AI-02 extraction check.
 
 The offline evaluation uses **30 curated synthetic cases**. Its perfect score is specific to that set and is not production accuracy or a prediction of production performance.
 
@@ -46,9 +46,9 @@ uvicorn lead_automation.api:app --reload
 4. Review the report counts and skipped-check explanations. Standard diagnostics use synthetic records and simulated delivery in a temporary SQLite database; production checks of the configured PostgreSQL database are read-only connectivity and schema checks and do not inspect or modify CRM lead records.
 5. Do not enable or call the disabled live-provider diagnostic endpoint as part of the standard run. Its one-off synthetic AI-02 check has already passed; ordinary diagnostics do not make Gemini requests.
 
-## Playwright browser verification — outstanding
+## Playwright browser walkthrough verification
 
-Playwright/browser rendering has not yet been run. This remains a manual verification item; do not infer browser success from server-side diagnostics or the passing Python suite. Use temporary local tooling and do not commit `node_modules`:
+The production browser walkthrough was recorded and checked with Playwright. The dashboard loaded, all five synthetic scenarios (Hot, Warm, Cold, adversarial and complaint) returned HTTP 200, all five detail drawers opened, and there were no browser page errors or failed requests. The server-side `UI-03` diagnostic remains skipped because that separate diagnostic suite does not launch a browser. For any future UI changes, use temporary local tooling and do not commit `node_modules`:
 
 ```powershell
 npx playwright install chromium
