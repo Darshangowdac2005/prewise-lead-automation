@@ -307,6 +307,36 @@ def run_live_provider_diagnostic(request: Request, x_csrf_token: str | None = He
     return DiagnosticsService(settings, app.version, BASE_DIR, configured_db=workflow.db).run_live_provider_check()
 
 
+@app.get("/api/demo/elevenlabs-voices", include_in_schema=False)
+def temporary_elevenlabs_voice_list(x_demo_token: str | None = Header(default=None)) -> JSONResponse:
+    """List only account-owned voices for the temporary, protected demo workflow."""
+    expected_token = os.getenv("ELEVENLABS_DEMO_TOKEN", "")
+    if not expected_token or not secrets.compare_digest(x_demo_token or "", expected_token):
+        raise HTTPException(status_code=404, detail="Not found")
+    api_key = os.getenv("ELEVENLABS_API_KEY", "")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="ElevenLabs is not configured.")
+    try:
+        result = httpx.get(
+            "https://api.elevenlabs.io/v2/voices",
+            params={"voice_type": "personal", "page_size": 100},
+            headers={"xi-api-key": api_key},
+            timeout=httpx.Timeout(45.0),
+        )
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="ElevenLabs voice-list request failed.") from exc
+    if result.status_code >= 400:
+        return JSONResponse(content={"error": "ElevenLabs voice-list request failed", "status": result.status_code}, status_code=502)
+    data = result.json()
+    voices = data.get("voices", [])
+    safe_voices = [
+        {"voice_id": v.get("voice_id"), "name": v.get("name"), "category": v.get("category"),
+         "is_owner": v.get("is_owner"), "labels": v.get("labels", {})}
+        for v in voices if v.get("is_owner") is True
+    ]
+    return JSONResponse(content={"owned_voices": safe_voices, "count": len(safe_voices)}, headers={"Cache-Control": "no-store"})
+
+
 @app.post("/api/demo/elevenlabs-voiceover", include_in_schema=False)
 def temporary_elevenlabs_voiceover(payload: dict[str, Any], x_demo_token: str | None = Header(default=None)) -> JSONResponse:
     """Short-lived, token-protected ElevenLabs narration helper; removed after demo render."""
@@ -316,11 +346,14 @@ def temporary_elevenlabs_voiceover(payload: dict[str, Any], x_demo_token: str | 
     api_key = os.getenv("ELEVENLABS_API_KEY", "")
     if not api_key:
         raise HTTPException(status_code=503, detail="ElevenLabs is not configured.")
+    voice_id = payload.get("voice_id", "21m00Tcm4TlvDq8ikWAM")
+    if not isinstance(voice_id, str) or not voice_id.strip() or len(voice_id) > 128:
+        raise HTTPException(status_code=422, detail="voice_id must be a non-empty string.")
     text = payload.get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > 9000:
         raise HTTPException(status_code=422, detail="text must contain 1 to 9000 characters.")
     # Use ElevenLabs' stock Rachel voice and character-timed output to sync narration to the capture.
-    url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM/with-timestamps"
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
     try:
         result = httpx.post(
             url,
