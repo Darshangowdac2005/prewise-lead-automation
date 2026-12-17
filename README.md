@@ -151,13 +151,13 @@ For the public dashboard simulator, use `POST /api/demo/ingest` with a body cont
 
 ### System diagnostics
 
-The dashboard includes **System diagnostics**, a real isolated check suite covering infrastructure, workflow, security, reliability and dashboard assets. Each run gets a UUID and creates a temporary SQLite database; it uses synthetic records and the simulated delivery adapter, then removes all test state. It never reads, writes, transitions, or deletes records in the application CRM and never invokes Gemini by default.
+The dashboard includes **System diagnostics**, an isolated check suite covering infrastructure, workflow, security, reliability and dashboard assets. Each run gets a UUID and exercises synthetic records in a temporary SQLite database with the simulated delivery adapter, then removes that test state. In production, the suite also performs read-only connectivity and schema checks against the configured PostgreSQL database; it does not inspect or modify CRM lead records. Standard diagnostics do not invoke Gemini.
 
-Reports use only `PASS`, `FAIL`, `WARN`, and `SKIPPED`; they include sanitized explanations, per-check timing, counts and the exact run metadata. The dashboard can download the response as JSON. A missing optional Gemini key is a warning because deterministic extraction remains operational; configured Gemini credentials are not called by diagnostics to avoid spending quota.
+Reports use only `PASS`, `FAIL`, `WARN`, and `SKIPPED`; they include sanitized explanations, per-check timing, counts and run metadata. The dashboard can download the response as JSON. If Gemini is not configured, its provider-mode check is a warning because deterministic extraction remains available. When Gemini is configured, the provider-mode check is skipped because the standard suite avoids live calls and quota use.
 
 In production, diagnostics require a short-lived signed HttpOnly operator session plus a SameSite CSRF token. The session is minted only by an operator client that supplies `X-Operator-Secret`; that secret is never embedded in dashboard JavaScript. In local development without an operator secret, isolated diagnostics remain available for the assessment demo. Runs are rate-limited and overlapping runs return `409`.
 
-`POST /api/diagnostics/live-provider` is a separate protected, opt-in Gemini structured-output probe. It remains disabled unless `DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED=true`; it uses one synthetic payload (with the qualifier's bounded repair behavior) and never changes CRM state. Ordinary diagnostics never invoke it.
+`POST /api/diagnostics/live-provider` is a separate protected, opt-in Gemini structured-output probe. It uses one synthetic payload (with the qualifier's bounded repair behavior) and never changes CRM state. A one-off AI-02 live extraction check passed with synthetic data; `DIAGNOSTICS_LIVE_PROVIDER_TEST_ENABLED` is now `false`. This probe is separate from the optional live prompt A/B comparison, which has not been run. Ordinary diagnostics never invoke the probe.
 
 ## Free-tier deployment
 
@@ -184,14 +184,19 @@ For a production deployment, configure `OPERATOR_SECRET` separately from `WEBHOO
 9. **Synthetic data only in the public demo.** Do not submit customer PII to the public simulator. Real webhook integrations must use a secret, HTTPS, suitable retention controls and a real privacy review.
 10. **Model choice.** `GEMINI_MODEL` is configurable because model availability and pricing change; use a model currently enabled for the chosen AI Studio project. The configured default is `gemini-3.5-flash-lite` but may be changed without code edits.
 
-## Verification status
+## Current deployment and verification
 
-- The checked-in offline report covers **30 synthetic cases** and records 100% score/routing/annotated-field/duplicate handling for that curated deterministic baseline. It is a regression artifact, not production evidence; regenerate it with `python scripts/run_evaluation.py` after any workflow or scoring change.
-- Run the current unit/API suite with `pytest -q` in a Python 3.11+ environment before publishing. The GitHub Actions workflow runs both the suite and offline evaluation on every push and pull request.
-- Live Gemini prompt A/B: **not yet run**; add a Gemini API key locally and run `python scripts/run_prompt_ab.py`.
-- Public deployment: **not yet created**; publish to GitHub, provision Neon, then deploy the Render Blueprint and verify the real URL.
+- **Dashboard:** [https://leadflow-intelligence-kuiu.onrender.com](https://leadflow-intelligence-kuiu.onrender.com)
+- **API documentation:** [https://leadflow-intelligence-kuiu.onrender.com/docs](https://leadflow-intelligence-kuiu.onrender.com/docs)
+- **Latest deployed commit:** `1ca50a5` — Fix Gemini structured output schema.
+- **Local tests:** `pytest -q` — **27 passed**.
+- **GitHub Actions:** push workflow run **#4** completed successfully.
+- **Production database and extraction:** PostgreSQL; Gemini extraction works with `gemini-3.5-flash-lite`.
+- **Production standard diagnostics:** **32 PASS, 0 FAIL, 0 WARN, 2 SKIPPED**. `AI-01` is skipped because the standard suite does not make live Gemini calls; `UI-03` is skipped because server-side diagnostics do not run browser automation. The separate one-off **AI-02** live Gemini structured extraction check passed on synthetic data; the live-provider diagnostic flag is now disabled.
+- **Outstanding:** Playwright/UI-03 browser rendering automation and live prompt A/B comparison have not been run.
+- **Offline evaluation:** 30 curated synthetic cases. Its perfect result is a regression result for this dataset, not a measure or prediction of production accuracy.
 
-These figures are prototype test results only, not production performance claims.
+These are assessment verification results, not production performance claims. Continue to use synthetic data only; the public demo has no real channel delivery and the outbox remains simulated.
 
 ## Assessment evidence
 
