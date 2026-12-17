@@ -232,9 +232,25 @@ def opt_out(lead_id: str, x_operator_secret: str | None = Header(default=None)) 
 
 
 @app.post("/api/evaluate")
-def evaluate(compare_prompts: bool = False, x_operator_secret: str | None = Header(default=None)) -> dict[str, Any]:
+def evaluate(
+    compare_prompts: bool = False,
+    x_operator_secret: str | None = Header(default=None),
+    x_prompt_ab_token: str | None = Header(default=None),
+) -> dict[str, Any]:
     if compare_prompts:
-        _check_operator_secret(x_operator_secret)
+        temporary_token = os.getenv("LEADFLOW_PROMPT_AB_TEMP_TOKEN", "")
+        try:
+            temporary_expiry = int(os.getenv("LEADFLOW_PROMPT_AB_TEMP_TOKEN_EXPIRES", "0"))
+        except ValueError:
+            temporary_expiry = 0
+        temporary_token_valid = bool(
+            temporary_token
+            and time.time() < temporary_expiry
+            and x_prompt_ab_token
+            and secrets.compare_digest(x_prompt_ab_token, temporary_token)
+        )
+        if not temporary_token_valid:
+            _check_operator_secret(x_operator_secret)
     try:
         return run_evaluation(compare_prompts=compare_prompts)
     except Exception as exc:
